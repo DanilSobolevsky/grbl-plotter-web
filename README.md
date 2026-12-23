@@ -1,166 +1,187 @@
 # GRBL‑Plotter Web
 
-Веб‑аналог [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter): импорт векторной графики и растров → G‑код для пен‑плоттера / лазера /
-ножа → отправка на контроллер GRBL по USB прямо из браузера (Web Serial). Один HTML‑файл, без установки и зависимостей.
+**English | [Русский](README.ru.md)**
 
-## Мой почерк – шрифт по листочку
+[![Download for Windows](https://img.shields.io/badge/Download-Windows_EXE-2563EB)](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest)
+[![Donate](https://img.shields.io/badge/Donate-YooMoney-8B5CF6)](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125)
 
-Конспект можно писать **вашим собственным почерком**. Вкладка «Конспект» → «✍ Мой почерк по листочку…» (или кнопка «✍ Мой почерк» в редакторе конспекта):
+A web-based alternative to [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter): import vector graphics and images, generate G-code, and send it to a GRBL pen plotter, laser, or drag knife over USB directly from a browser using Web Serial. The web build is a single HTML file with no runtime dependencies.
 
-1. **Шаблон.** «🖨 Печать шаблона» – три листа A4 (1 – строчные русские, цифры и знаки; 2 – заглавные русские и латинские; 3 – строчные латинские) с клеткой для каждого знака и чёрными кружками по углам. Принтера нет – «✏ Нарисовать плоттером…»: шаблон добавится в задание. Достаточно первого листа, остальное возьмётся из встроенного шрифта.
-2. **Заполнить.** Своей обычной ручкой впишите каждую букву в её клетку, на точечную линию, как пишете всегда.
-3. **Фото.** Сфотографируйте лист сверху, целиком (или отсканируйте) и перетащите в окно – либо снимите телефоном (см. ниже), фото придёт само. Программа находит четыре кружка, выпрямляет лист, вырезает клетки; если кружок не найден – перетащите оранжевую точку на него. Лист (1/2/3) определяется по чёрному квадратику вверху.
-4. **Проверка.** Для каждой клетки показано, что распознано (зелёная точка – где буква начинается) поверх фото клетки. Щелчок по клетке открывает **редактор почерка**: перетащить штрих, удалить лишний (обломок разлиновки), задать вручную точку входа (зелёная) и выхода (красная) соединения – и сразу справа живой предпросмотр, как буква смотрится в тексте с соседями. «Сохранить шрифт» – и он появляется в списке шрифтов (✍ …); соединение букв в словах работает так же, как у встроенных почерков.
+## Your own handwriting
 
-**Правка сохранённых шрифтов:** в списке «Мои шрифты» кнопка «Править» открывает все буквы набора; правки применяются сразу. Если буквы получились плохими – перефотографируйте лист и сохраните с галочкой «Заменить прошлые образцы».
+Turn a notebook into pages written in **your own handwriting**. Open **Notes → My handwriting from a sheet**, or use **My handwriting** in the note editor:
 
-**Дообучение:** заполните тот же лист ещё раз и при сохранении выберите «Добавить к „Мой почерк“». Каждая буква запоминается ещё раз (до 8 образцов), при письме образцы чередуются – текст выглядит живым, а не напечатанным. Шрифты хранятся в программе; «Экспорт/Импорт» – перенести на другой компьютер.
+1. **Print the template.** Three A4 sheets contain lowercase Russian letters, digits, punctuation, uppercase Russian and Latin letters, and lowercase Latin letters. Each character has its own cell, with black registration circles at the corners. No printer? Choose **Draw with plotter** and add the template to the job. The first sheet is enough; missing characters fall back to the built-in font.
+2. **Fill it in.** Write each character normally in its cell, using the dotted baseline.
+3. **Take a photo.** Photograph or scan the whole sheet from above and drag it into the window. On a phone, use the mobile page and the photo will be sent to the computer. The app detects the four circles, straightens the sheet, and extracts the cells. If a circle is missed, drag its orange marker into place. The sheet number is read from the black square at the top.
+4. **Check the result.** Each cell shows the recognized character and a green entry point over the photo. Click a cell to open the handwriting editor: move strokes, remove template fragments, and choose any stroke node as the entry or exit point. A live preview shows the letter between its neighbours. Save the font and select it from **My fonts**. Letters are connected from their actual exit to the next letter's actual entry when there is no space between them.
 
-Как это работает: чернила каждой клетки отделяются от фона (с поправкой на освещение), утончаются до центральной линии (Zhang–Suen), линия разбирается на штрихи и собирается в пути пера так, как пишет рука (`src/strokes.js` – тот же алгоритм, что и у встроенных почерков).
+Use **Edit** next to a saved font to adjust all its characters. To add more samples, photograph the same template again and choose **Add to “My handwriting”**. Up to eight samples per character are stored and alternated while writing. Fonts remain on the device and can be exported or imported for another computer.
 
-## Телефон
+The image pipeline separates ink from the background with illumination correction, thins it to a centre line using Zhang–Suen, splits it into strokes, and builds pen paths with the same algorithm used by the built-in handwriting fonts (`src/strokes.js`).
 
-Кнопка «📱 Телефон» вверху (только в программе для Windows): на экране QR‑код – наведите камеру телефона, откроется страница в браузере телефона, ничего ставить не нужно. Телефон и компьютер – в одной Wi‑Fi сети (Windows может спросить разрешение для сети – «Разрешить»).
+## Phone control
 
-- **Конспекты:** список по предметам, поиск, новый конспект, правка текста с кнопками разметки; сохраняется само и сразу появляется на компьютере (и в открытом редакторе, и на превью). Файл Word (.docx) можно перетащить мышью прямо в окно – станет конспектом: заголовки, списки, таблицы, жирный/подчёркнутый/зачёркнутый, формулы, разрывы страниц; старый .doc не поддерживается (сохраните как .docx).
-- **Почерк:** «📷 Сфотографировать лист» – снимок уходит на компьютер в «Мой почерк»; там же шаблоны листов.
-- **Плоттер:** состояние, процент, сколько прошло и осталось; «Пауза», «Продолжить» (после смены ручки или листа – с телефона видно сообщение «Поставьте ручку: красная»), «Стоп». Запуск нового задания – только с компьютера.
+In the Windows app, click **Phone** to show a QR code. Scan it with a phone connected to the same Wi-Fi network; no phone app is required. Windows may ask for permission to use private networks.
 
-Защита: адрес содержит случайный ключ из QR‑кода, без него программа не отвечает; сервер работает только пока он включён («Отключить телефон») и только в локальной сети.
+- **Notes:** subjects, search, new notes, rich-text markup, and automatic synchronization with the computer. Drop a `.docx` file into the desktop app to import headings, lists, tables, bold, underline, strikethrough, formulas, and page breaks. Legacy `.doc` files are not supported.
+- **Handwriting:** photograph a template and send it directly to **My handwriting**.
+- **Plotter:** status, progress, elapsed and remaining time, **Pause**, **Resume**, and **Stop**. The phone also displays pen-change prompts. A new job can only be started from the computer.
 
-## Высота ручки по фото
+The URL contains a random access key. The local server runs only while phone access is enabled and is available only on the local network.
 
-Датчика касания у пишущих роботов нет, поэтому плоттер находит бумагу по картинке. «G‑код» → «Высота пера» → «По фото» → «Нарисовать карточку»: в том месте, где стоит ручка, появится карточка 7 × 4,4 см – кружки по углам и 16 черточек, каждая с ручкой чуть ниже. Сфотографируйте её (файлом, перетаскиванием или с телефона: вкладка «Плоттер» → «Фото карточки») – программа выпрямит снимок по кружкам, найдёт первую ровную черточку и предложит «Низ» на шаг глубже, чтобы пружина прижимала ручку ровно. Без фото можно просто нажать на картинке на первую ровную черточку.
+## Pen height from a photo
 
-Перед карточкой нажмите «Это верх» (ручка поднята), проверьте направление кнопкой «Проверить: опустить на 1 мм» (у 金干 Neo‑2.0 ручка обычно опускается с ростом Z, тогда выбирайте «Z +»). Если на карточке нет даже кружков – ручка не достала до бумаги: увеличьте «Искать до».
+Plotters usually have no contact sensor, so the app can estimate paper height from a calibration card. Open **G-code → Pen height → From photo → Draw card**. The 70 × 44 mm card contains registration circles and 16 test dashes drawn at progressively lower pen heights. Photograph it, send the photo from a phone, or drop the image into the app. The app straightens the image, finds the first continuous dash, and suggests lowering the pen one more step for consistent spring pressure. You can also click the first good dash manually.
 
-## Сколько стоит лист
+Before drawing the card, set **This is up** with the pen raised. Test the Z direction with **Lower by 1 mm**. On the 金干 Neo‑2.0, the pen normally lowers as Z increases, so select **Z+**. If the card has no visible circles, the pen did not reach the paper: increase **Search up to**.
 
-Кнопка «CRM» в шапке открывает плавающее окно (двигается за заголовок, растягивается за угол/края, запоминает положение): калькулятор цены заказа (чернила, ручки, время по ставке, коэффициент, доставка тетради), таблица заказов с автоматической ценой по числу страниц, итогами и выгрузкой CSV, и конструктор полей — добавляйте, переименовывайте и удаляйте поля любого типа (текст, число, дата, список, галочка). Данные хранятся в браузере.
+## Pricing and CRM
 
-Кнопка «Стоимость» над G‑кодом и строка «≈ … ₽ и … мин за лист» внизу редактора конспекта открывают калькулятор. Вводите цену тетради и число листов, цену стержня и сколько он пишет (обычно 1,5–3 км), цену плоттера и на сколько листов его хватит, мощность и тариф на электричество. Программа считает по самому конспекту – метры линии на каждой странице, переезды, подъёмы пера и время письма – и показывает стоимость одного листа тетради (две страницы) и всего конспекта: бумага, чернила, электричество, износ плоттера, время. Если указать цену продажи листа – выручку, прибыль с листа и за час работы плоттера. Без конспекта считается текущее задание. Цены запоминаются.
+**CRM** opens a movable, resizable calculator and order manager. It includes ink, pens, labour, coefficients, notebook delivery, automatic pricing by page count, totals, CSV export, and a field designer with text, number, date, list, and checkbox fields. Data is stored locally in the browser.
 
-## Оформление
+The **Cost** button estimates the price of a notebook sheet from its actual geometry: pen-path metres, travel moves, pen lifts, and writing time. Enter notebook, refill, plotter, electricity, and labour costs to calculate paper, ink, electricity, machine wear, time, revenue, and profit per sheet or for the whole note. Settings are remembered.
 
-Светлая тема («бумага и чернила») по умолчанию и тёмная – кнопка с луной / солнцем справа вверху, выбор запоминается. Шрифт интерфейса – Golos Text (SIL OFL, встроен в программу, работает без интернета). Иконки на кнопках – линейные, «нарисованные одним пером» (`src/icons.js`), без эмодзи. Страница для телефона сама берёт светлую или тёмную тему телефона.
+## Appearance and languages
 
-## Запуск
-1. Откройте `dist/grbl-plotter-web.html` в **Chrome или Edge** (Web Serial есть только в Chromium‑браузерах).
-2. Нет станка под рукой – нажмите **«Симулятор»** (виртуальный GRBL 1.1: буфер 128 байт, планировщик, `ok/error/ALARM`, пробинг, оверрайды).
-3. Перетащите на окно SVG / DXF / HPGL / Gerber / Excellon / CSV / PNG / JPG / готовый G‑код.
+The light paper-and-ink theme is the default; a dark theme is also available. The interface uses the bundled SIL OFL Golos Text font and works offline. Icons are single-line vector drawings. The phone page follows the phone's light or dark theme.
 
-Если файл открывается из `file://` и Web Serial недоступен – запустите `npm run serve` (или `python3 -m http.server -d dist`) и откройте `http://localhost:8080`.
+The interface language can be changed next to Help and Theme. Available languages: English, Russian, Traditional Chinese, Simplified Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, and Indonesian. The selected language is remembered, and a language prompt appears on first launch.
 
-## Что умеет
-| Область | Возможности |
+## Download and quick start
+
+### Windows
+
+Download **`GRBL-Plotter-0.1.0-portable.exe`** from the [latest release](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest). It runs without installation.
+
+### Browser
+
+1. Open `dist/grbl-plotter-web.html` in **Chrome or Edge**. Web Serial requires a Chromium-based browser.
+2. Without a machine, enable **Simulator**: a virtual GRBL 1.1 controller with a 128-byte buffer, planner, `ok/error/ALARM`, probing, and overrides.
+3. Drag in SVG, DXF, HPGL, Gerber, Excellon, CSV, PNG, JPG, or ready-made G-code.
+
+If Web Serial is unavailable from `file://`, run `npm run serve` and open `http://localhost:8080`.
+
+## Features
+
+| Area | Capabilities |
 |---|---|
-| Импорт | SVG (пути, фигуры, трансформации, `use`, CSS, единицы, viewBox; пунктир режется на штрихи и растягивается до видимых перу размеров), DXF (LINE, LWPOLYLINE/POLYLINE с дугами, CIRCLE, ARC, ELLIPSE, SPLINE, INSERT, цвета и слои), HPGL, Excellon (сверловка), Gerber (грубо), CSV, G‑код (как готовая программа), изображения |
-| Изображения | тоновая штриховка, волнистые линии, полутон, контур (marching squares), лазерная растровая гравировка (S ∝ тону) |
-| Генераторы | текст однолинейным шрифтом (латиница + кириллица), фигуры, QR (v1–10, L/M/Q/H), Code 128, Code 39, калибровочный тест, цветные графики y = f(x) (строка на линию, цвет пера через двоеточие, разрывы вроде 1/x плоттер перепрыгивает сам), графики из фото (загрузили фото/скриншот, отметили 3 точки осей со значениями, кликнули по цветным линиям – каждая рисуется ближайшей по оттенку ручкой; если на фото несколько графиков – сначала обрежьте рамкой нужный; разрывы от пунктира сетки склеиваются автоматически), графики из схем Micro‑Cap (.cir / .bak_CIR): программа читает схему и задание анализа, сама моделирует transient (резисторы, конденсаторы, батарея, импульсный источник, диод, NPN, инверторы TTL с задержками) и строит графики из [WaveForm] цветами ручек; ёмкости/заряды (qbe, cbc…) не строятся, номера узлов v(4)/d(12) разрешаются эвристикой (надёжны именованные узлы)) |
-| Обработка | масштаб/поворот/зеркало, смещение контура, упрощение, заливка штриховкой (even‑odd, перекрёстная), тайлинг, полярное преобразование, склейка и сортировка контуров |
-| G‑код | перо: ось Z / серво (M3 S) / лазер / свои команды; проходы и глубина, глубина от толщины линии, смена цвета (M0), drag‑knife с петлями на углах, окружности → сверление, повтор через подпрограммы M98/M99, заголовок/подвал. Оптимизация холостого хода: контуры сортируются методом ближайшего соседа (быстро и на сотнях тысяч штрихов — замкнутые разворачиваются к ближайшей точке, открытые — к ближайшему концу), подъём пера над бумагой плавно растёт с длиной переезда (короткий – низко и быстро, длинный – до полного верха) |
-| Станок | стример с подсчётом символов (буфер 120 из 127 байт), пауза/продолжить/стоп, DRO, джоггинг (шаг/непрерывный/клавиатура/геймпад), оверрайды подачи/холостых/шпинделя, `$$` редактор, макросы, консоль, нули (G10 L20), домой/разблокировка, обводка рамки, касание Z |
-| Карта высот | сетка пробинга G38.2, билинейная компенсация Z в G‑коде, сохранение/загрузка |
-| Камера | наложение изображения веб‑камеры на предпросмотр |
+| Import | SVG paths, shapes, transforms, `use`, CSS, units and viewBox; DXF LINE, LWPOLYLINE/POLYLINE with arcs, CIRCLE, ARC, ELLIPSE, SPLINE, INSERT, colours and layers; HPGL, Excellon, basic Gerber, CSV, G-code, images, vector PDF, and DOCX notes |
+| Images | Tonal hatching, wavy lines, halftones, contour tracing with marching squares, and laser raster engraving with tone-dependent power |
+| Generators | Single-line text with Cyrillic and Latin support, shapes, QR v1–10 L/M/Q/H, Code 128, Code 39, calibration tests, coloured plots, and plots traced from photos |
+| Micro-Cap | Reads `.cir` and `.bak_CIR` schematics and analysis jobs; simulates transient circuits with resistors, capacitors, batteries, pulse sources, diodes, NPN transistors, and delayed TTL inverters; draws coloured `[WaveForm]` plots |
+| Processing | Scale, rotate, mirror, offset, simplify, even-odd and cross hatching, tiling, polar transforms, path joining, and travel optimization |
+| G-code | Z-axis, servo, laser or custom pen commands; passes and depth, line-width-to-depth mapping, colour-change pauses, drag-knife loops, circles to drill points, M98/M99 subroutines, headers and footers |
+| Motion | Nearest-neighbour path ordering with closed-path reversal and open-path endpoint selection; short travels use a low, fast lift while longer travels gradually use the full pen-up height |
+| Controller | Character-counted streaming into the 120-of-127-byte RX buffer, pause/resume/stop, DRO, jogging, keyboard and gamepad input, feed/rapid/spindle overrides, `$$` settings, macros, console, zeroing, homing, unlock, and framing |
+| Height map | G38.2 probing grid, bilinear Z compensation, save and load |
+| Camera | Webcam overlay on the preview |
+| Notebook | Measured left and right pages, grid or ruled lines, margins, page turns, multi-page G-code, page-by-page pauses, and motor release for manual repositioning |
 
-## Разработка
+## Development
+
+```sh
+npm run build   # Build dist/grbl-plotter-web.html from src/*.js
+npm test        # 153 tests: geometry, import, G-code, notes, fonts, streamer and simulator
 ```
-npm run build   # собирает dist/grbl-plotter-web.html из src/*.js
-npm test        # 40 тестов: геометрия, G‑код, импорт, QR/штрихкоды, стример против симулятора
-```
-Структура `src/`: `geom.js` (геометрия) · `gcode.js` (генератор/парсер/подпрограммы) · `import-svg.js`, `import-cad.js`, `image.js` (импорт) ·
-`font.js`, `qr.js`, `barcode.js`, `gen.js` (генераторы и конвейер слоёв) · `grbl.js` (транспорты, стример) · `sim.js` (виртуальный GRBL) ·
-`heightmap.js` · `preview.js` (холст) · `app.js`, `machine-ui.js` (интерфейс).
 
-## Ограничения (по сравнению с оригиналом)
-* Проверено на симуляторе; на реальном железе стример и Web Serial ещё не обкатаны – первый запуск делайте без заготовки, с поднятым пером.
-* Нет: Hershey‑шрифтов и системных шрифтов (свой однолинейный шрифт), обучения по камере (только наложение), второго контроллера, тангенциальной оси, >3 осей, чтения Gerber с апертурными макросами.
-* Заливка SVG – штриховкой (даже‑нечётное правило), без обрезки по clipPath/mask; текст в SVG нужно перевести в кривые.
+Source map: `geom.js` geometry · `gcode.js` generation/parsing/subroutines · `import-svg.js`, `import-cad.js`, `image.js` import · `font.js`, `qr.js`, `barcode.js`, `gen.js` generators · `grbl.js` transport/streaming · `sim.js` virtual GRBL · `heightmap.js` · `preview.js` canvas · `app.js`, `machine-ui.js` interface.
 
-## Безопасность
-Перед отправкой проверьте габариты (предупреждение появится, если рисунок выходит за лист), `$20/$21` (лимиты) и `$130–132` (ходы). Кнопка «Стоп» отправляет feed hold и soft reset – после неё позиция может быть потеряна.
+## Limitations
 
-Лицензия: GPL‑3.0‑or‑later (по аналогии с оригинальным проектом).
+- Tested with the simulator; Web Serial and streaming still require careful testing on real hardware. Make the first run without stock and with the pen raised.
+- No second controller, tangential axis, more than three axes, or Gerber aperture macros.
+- SVG fills are converted to even-odd hatching; clipPath/mask clipping is not implemented. SVG text is converted to single-line strokes, but complex font layout may differ from a browser.
+- Micro-Cap charges and capacitances such as `qbe` and `cbc` are not plotted. Numeric node labels use heuristics; named nodes are more reliable.
 
-## Рабочее поле и защита от выхода за рамки
+## Safety
 
-Вкладка «G-код» → «Лист / рабочее поле»: размер поля, положение левого нижнего угла, отступ от края.
-- **Обрезка:** всё, что выходит за поле минус отступ, обрезается ровно по границе (красная пунктирная линия на превью).
-- **Блокировка отправки:** если в G-коде (в том числе загруженном или набранном вручную) есть движение за физическим полем, «Отправить» не сработает.
-- **Ручные движения:** джог (кнопки, клавиатура, геймпад), клик по превью и «Рамка» не выпускают перо за поле; непрерывный джог останавливается у края.
-- Размеры можно взять из GRBL ($130/$131). Поле считается в рабочих координатах: X0 Y0 – там, где вы обнулили станок.
-- Не охвачено: команды, набранные вручную в консоли, и макросы. Защита от ударов о край корпуса – это жёсткие/мягкие границы самого GRBL ($20/$21).
+Check the drawing bounds, GRBL `$20/$21` limits, and `$130–$132` travel settings before sending a job. The app warns when geometry exceeds the selected field. **Stop** sends feed hold and soft reset; the machine position may be lost after a reset.
 
-## Положение ручки и линейки
+## Work area and limits
 
-Рабочее поле по умолчанию 210×300 мм: короткая ось (21 см) – X, длинная (30 см, цифры 1…30 на плоттере) – Y; стрелка «вверх» двигает по Y. По краям поля нарисованы линейки с цифрами в сантиметрах (X: 1…21, Y: 1…30) – как напечатанные на самом плоттере. Ручка на превью – оранжевый маркер с перекрестием на всё поле, отметками на линейках, подписью X/Y в мм и состоянием пера (закрашен – перо опущено). Если станок не присылает статус, положение оценивается по отправленным командам и подписывается «≈».
+Open **G-code → Sheet / Work area** to set the field size, lower-left origin, and edge margin.
 
-**Штриховка с картинками.** Под настройками «Заливка штриховкой» – живой рисунок выбранного слоя (оранжевым штриховка, чёрным контур) и кнопка «Как работает штриховка – с картинками» с примерами шага, угла, перекрёстной штриховки и контура. В разделе «Изображение → штрихи» способы перевода фото показаны картинками – щелчок выбирает способ.
+- Geometry outside the field minus the margin is clipped to the red dashed boundary.
+- Sending is blocked when loaded or manually entered G-code contains a move outside the physical field.
+- Jogging, preview clicks, and framing are constrained to the field. Continuous jogging stops at the edge.
+- Dimensions can be read from GRBL `$130/$131`. Limits use work coordinates, where X0 Y0 is the zero you set.
+- Console commands and macros are not covered by this software guard. Use GRBL hard and soft limits as the physical protection.
 
-**Высота пера с картинкой.** На вкладке «Управление» (блок «Высота пера – настроить с картинкой») и на вкладке «G-код» вверху раздела пера: рисунок сбоку – бумага, высота подъёма, нажим и кривая пути пера (опускается – рисует – поднимается – переезжает). Три шага: «Это верх» – там, где вы поставили ручку (становится Z 0); опустить ручку кнопками ▼ до бумаги и нажать «Это низ»; «Нарисовать пробную волну» и при необходимости «Сильнее / Слабее» – плоттер рисует волну 30 мм там, где стоит перо. Там же «Между линиями»: «Низкий подъём» – на коротких переездах (между штрихами букв, линиями штриховки) перо поднимается только на столько миллиметров над бумагой, а не на верх; «Не отрывать, если ближе» – совсем близкие линии соединяются без подъёма. В настройках заливки слоя – «Без отрыва пера (зигзагом по краю)»: соседние линии штриховки соединяются, перо опускается один раз на всю область. Точные значения Z – под «Дополнительно». Если ручка опускается и сразу возвращается – станок отключает моторы после движения, и пружина поднимает ручку: кнопка «Держать моторы включёнными» записывает `$1=255`.
+## Pen position and rulers
 
-**Ручка на экране = ручка в реальности.** При подключении по USB плата перезагружается и считает, что стоит в нуле. Программа это замечает и показывает предупреждение «Где сейчас ручка?» (ручка на экране жёлтая, со знаком ≈). Привязать положение: «Ручку не двигали – вернуть X… Y…» (программа запоминает последнее положение), «Ручка в углу (0, 0)», «Указать на превью» (щелчок по месту, где стоит ручка) или просто перетащить прицел ручки мышью туда, где она стоит на самом деле (станок при этом не двигается; шаг 0.5 мм, Shift – 5 мм, Alt – 0.1 мм), ввод по линейкам на самом плоттере в сантиметрах или «Домой ($H)», если есть концевики. Если плата не перезагружалась, положение подхватывается автоматически. Строка над координатами показывает, привязано ли положение; кнопка «Привязать…» открывает все способы.
+The default field is 210 × 300 mm: X is the short axis and Y is the long axis. Centimetre rulers are drawn along both edges. The preview pen has an orange crosshair, ruler markers, X/Y coordinates in millimetres, and a pen-up/pen-down indicator. If the controller does not report status, the estimated position is marked with `≈`.
 
-**Выключение моторов.** Кнопка «⏻ Выключить моторы» (в шапке и в разделе «Станок») поднимает перо и выключает моторы командой `$SLP` – каретку можно двигать рукой, моторы не греются. «⏻ Включить моторы» делает мягкий сброс (и `$X`, если станок заблокирован). Если прошивка не знает `$SLP`, моторы выключаются через `$1=0`, а перед следующим движением `$1` возвращается обратно.
+**Visual hatching help.** The hatching settings include a live sample of the selected layer and illustrated examples of spacing, angle, cross-hatching, and outlines. Image-to-stroke methods also have visual previews.
 
-**Подъём пера и конец рисунка.** После рисунка перо поднимается и остаётся на месте (возврат в 0,0 включается галочкой «В конце вернуться…» на вкладке «G-код»). Если ручка не поднимается, кнопка «⚙ Подбор» рядом с «Перо ↑/↓» (или в разделе «Инструмент (перо)») помогает подобрать способ: ось Z, серво (`M3 S…`) или свои команды; для каждого есть пробные «▲ вверх / ▼ вниз», найденный вариант сохраняется кнопкой «Использовать».
+**Pen-height diagram.** The pen settings show paper, lift height, pressure, and the pen path: lower, draw, lift, travel. Three steps are available: **This is up**, **This is down**, and **Draw test wave**, followed by **Stronger / Weaker** adjustments. Short-move options reduce the lift between nearby strokes or join them without lifting. A fill can also be drawn as a continuous zigzag. If a spring raises the pen when motors are switched off, enable **Keep motors enabled** to write `$1=255`.
 
-**Направление осей.** Если стрелка на настоящем станке едет в обратную сторону, на вкладке «Управление» под джогом откройте «Направление осей» и нажмите нужную ось (⇄ X / Y / Z): меняется параметр станка `$3`. После этого подведите перо в левый нижний угол и нажмите «Ноль XY». Если прошивка игнорирует `$3`, включите программную инверсию (галочки «Программно: X/Y/Z наоборот» там же): программа отправляет ось с обратным знаком (у дуг меняется G2/G3) и разворачивает позиции станка. Включайте что-то одно: либо `$3`, либо программную инверсию. Просто «поменять стрелки» нельзя: рисунок получился бы зеркальным.
+**Screen position matches the real pen.** A controller reboot after USB connection is detected and the app asks **Where is the pen now?** You can restore the last position, place the pen at corner (0,0), click its real position on the preview, drag the crosshair without moving the machine, enter coordinates using the physical rulers, or home the controller with `$H`. Fine positioning steps are 0.5 mm, 5 mm with Shift, and 0.1 mm with Alt. If the controller did not reboot, position is restored automatically.
 
-**Выбор поля и границы** (вкладка «G-код», сверху, и кнопка «▭ Выбрать поле» над превью). Поле можно: обвести мышью на превью (Shift – шаг 10 мм, Esc – отмена); задать по двум углам, подведя перо станка кнопками в левый нижний и правый верхний угол листа (по желанию угол 1 становится нулём станка); взять целиком (210×300) или по листу конспекта. Кнопка «Обойти границы» проводит поднятым пером по границе поля (проверить, что лист лежит правильно), «Нарисовать границы пером» добавляет слой-рамку по линии отступа, который отправляется как обычное задание. Выбранное поле защищает станок так же, как раньше: за него G-код не отправится, джог не выйдет. Если нулевая точка вне поля, в конце задания перо возвращается в ближайшую к ней точку поля.
+**Motor release.** **Disable motors** raises the pen and sends `$SLP`, allowing the carriage to be moved by hand. **Enable motors** performs a soft reset and sends `$X` if needed. If `$SLP` is unsupported, the app uses `$1=0` and restores `$1` before the next movement. Page-change pauses can release the motors so you can turn the notebook page, reposition the pen manually, and then resume the same job.
 
-**3D-модель плоттера.** Кнопка «🧊 3D» над превью включает объёмную модель: основание с бумагой и линейкой 1–30 см, направляющие, балка, каретка и перо, которые двигаются вместе с реальной ручкой; на бумаге виден путь задания, выполненная часть и синий след, который перо реально нарисовало («Очистить след» стирает). Вращение – левая кнопка мыши, сдвиг – правая или Shift, масштаб – колесо, двойной щелчок – сброс; кнопки «Сверху / Спереди / Объём» – готовые ракурсы. Модель собрана из типовых деталей: алюминиевый профиль 20×20 с пазами, чёрные торцевые пластины с роликами, шаговые моторы NEMA17 со шкивами, ремни, каретка из оранжевого акрила с держателем и ручкой; на бумаге – мягкая тень балки. Ручка опускается до бумаги ровно на заданном «низе». Габариты деталей условные, позиция пера – точная.
+**End of the drawing.** By default the pen rises and remains where the drawing ended. Returning to the origin is optional. **Pen wizard** helps test Z-axis, servo, or custom commands and save the working configuration.
 
-## Конспекты и свои шрифты
+**Axis direction.** Use **Control → Axis directions** to change GRBL `$3`, or enable per-axis software inversion. Software inversion changes outgoing motion, arc direction, and reported positions. Use either `$3` or software inversion, not both. After changing direction, move to the lower-left corner and set XY zero.
 
-Вкладка **«Конспект»** (левая панель) превращает текст в страницы для плоттера.
+**Field selection.** Draw the field on the preview, define its lower-left and upper-right corners with the real pen, use the whole 210 × 300 mm table, or take the current note page. **Trace bounds** moves the raised pen around the field; **Draw bounds** adds a frame layer. A field selected this way provides the same job and jogging limits. If the origin is outside the field, the optional return move ends at the nearest point inside it.
 
-**✍ Редактор конспекта** (кнопка вверху вкладки «Конспект»): окно на весь экран – слева текст, справа живая страница тетради, написанная тем же почерком, что и на плоттере.
-- **Щелчок по букве на листе** ставит курсор в это место текста; курсор и выделение видны на листе, лист сам листается за курсором («за курсором»). Ctrl+колесо или −/+ – масштаб.
-- **Подсветка разметки:** заголовки, списки, формулы, рисунки, индексы; незакрытые `**`, `$` и рисунки без картинки подчёркнуты красной волной.
-- **Панель:** H1–H3, Ж/П/З/рамка (Ctrl+B, Ctrl+U), списки (Enter продолжает список, Tab – вложенный пункт), цитата, индексы, таблица, линия, новая страница, отмена/повтор, 🔍 найти и заменить (Ctrl+F / Ctrl+H).
-- **Тетрадь: ▦ Клетка / ☰ Линейка / ▢ Чистый** и шаг линий (клетка 5 мм, линейка 8/7/9/10/6 мм). На замеренных страницах меняется их тип, строки сразу ложатся на каждую линию (линейка) или через одну (клетка). На свободном листе это «вид листа»: линии видны в редакторе и на превью, строки текста идут по ним.
-- **Формулы** (∑ Формула, Ctrl+M) – между знаками `$…$`: `$1/2$`, `$(a+b)/(c-d)$`, `$\frac{a}{b}$` – дроби; `$\sqrt{x}$`, `$\sqrt[3]{x}$`; `$x^2$`, `$a_{n+1}$`; `$\sys{x+y=5; x-y=1}$` – система; `$\sum_{i=1}^{n}$`, `$\int_0^1$`, `$\lim_{x\to0}$`; `$\vec{AB}$`, `$\bar{x}$`; `\alpha \pi \le \ge \ne \approx \to \infty \cdot \pm …`. Высокая формула сама занимает нужное число строк тетради. Во встроенный шрифт добавлены греческие буквы и математические знаки; если их нет в выбранном почерке, они берутся из встроенного.
-- **Рисунки и схемы** (✏ Рисунок): карандаш, линия, стрелка, прямоугольник, эллипс, ломаная, оси координат, надписи (пишутся тем же почерком), передвинуть, ластик; привязка к клеткам, отмена/повтор. «🖼 Из файла» – SVG или картинка PNG/JPG (обводятся контуры). Рисунок вставляется строкой `![подпись](fig1)`, занимает целые строки, широкий – уменьшается до ширины строки. Двойной щелчок по рисунку на листе – правка. Вкладка «Рисунки» внизу справа – все рисунки конспекта.
-- **Разные ручки в рисунках:** справа в окне рисунка выбирается цвет ручки (чёрная, синяя, красная, зелёная, фиолетовая, оранжевая, коричневая, розовая или «как текст»); выбранную линию можно перекрасить. Если цветов несколько, включается пауза «Смена цвета» (вкладка G-код): на каждой странице сначала пишется всё одним цветом, потом другим, и плоттер останавливается с сообщением «Поставьте ручку: красная» – поменяйте ручку и нажмите «Продолжить». Сколько будет остановок – видно во вкладке «Проверка». В любом задании (не только в конспекте) с несколькими цветами при выключенной паузе появляется напоминание.
-- **Список конспектов** (☰ Конспекты): все конспекты хранятся в программе, группируются по предмету, поиск по тексту, копия, удаление, экспорт/импорт в файл. Сохраняется само, Ctrl+S – сразу.
-- **Проверка:** символы, которых нет в шрифте (с переходом к ним), ошибки формул, отсутствующие рисунки, незакрытая разметка, слишком длинные слова; внизу – страницы, слова и поместится ли конспект в тетрадь (12/18/24/48/96 листов). Орфографию проверяет сам редактор (русский и английский): слова с ошибкой подчёркнуты, правая кнопка мыши – варианты исправления.
+**3D plotter.** The 3D view includes the base, paper, centimetre ruler, rails, gantry, carriage, and pen. It shows the planned path, completed portion, and actual blue pen trace. Drag to rotate, right-drag or Shift-drag to pan, scroll to zoom, and double-click to reset. The model uses 20 × 20 aluminium profiles, end plates, rollers, NEMA17 motors, belts, an acrylic carriage, and a pen holder. Compact feet are attached to the body, and polygon materials are visible from both sides. Mechanical proportions are illustrative; the pen position follows the job.
 
-**Естественность почерка** (ползунок в разделе «Шрифт», по умолчанию 50 %): каждая буква чуть отличается размером, наклоном и положением, строка слегка плавает, линии не идеально ровные – как у живого почерка; повторяемо по «зерну».
+## Notes and custom fonts
 
-**Встроенные рукописные шрифты (✍).** «Пропись (школьная, слитная)», «Беглый почерк», «Наклонный почерк», «Каллиграфия», «Печатный от руки» – с кириллицей и латиницей, однолинейные (перо проходит каждую линию один раз). В слитных шрифтах буквы одного слова соединяются связками, и слово пишется почти без отрыва пера (галочка «Соединять буквы в слове»). Эти же шрифты есть в генераторе «Текст». Новый конспект по умолчанию пишется «Прописью». **«Каллиграфия»**: строчные русские и латинские буквы нарисованы заново одной линией по правилам прописи (`tools/kalli.js`) – каждая буква пишется без отрыва, с правильным началом и окончанием; заглавные и цифры – из Great Vibes.
+The **Notes** tab turns text into plotter-ready notebook pages.
 
-**Соединения букв по правилам прописи** (во всех слитных почерках): нижнее окончание буквы поднимается к началу следующей; к буквам с овалом (а, о, д, с, ф) соединение подходит к левому краю овала и не перечёркивает его; после букв с верхним окончанием (о, в) – соединение идёт поверху к первой вершине следующей буквы; после «б» перо отрывается; точки «ё», «й» с дужкой, черта «т» и «ш» в соединения не попадают. Буквы шрифтов собираются в штрихи так, как их пишет рука: перо возвращается по уже нарисованной линии вместо лишнего отрыва, буква начинается слева в строке (а не с хвоста «р», «у», «д»). Латинские буквы не соединяются – как принято в русской прописи, они пишутся отрывно, по букве на штрих. Шрифты получены из открытых шрифтов SIL OFL (Marck Script, Caveat, Bad Script, Great Vibes, Neucha) переводом в центральную линию – см. `LICENSE-fonts.txt`; пересобрать данные: `node tools/make-hand.js <папка со шрифтами>`.
+### Note editor
 
-**Свои шрифты.** Кнопка «Загрузить шрифт…» или просто перетащите файл в окно: TTF, OTF (в т. ч. CFF и вариативные), WOFF, SVG‑шрифт, Hershey (`.jhf`). Загруженные шрифты запоминаются (IndexedDB) и доступны после перезапуска. WOFF2 не поддерживается – конвертируйте в TTF.
-Контурный шрифт можно рисовать тремя способами: **центральная линия** (одна линия на букву, как пишет ручка – лучший вариант для плоттера), **контур**, **контур + штриховка**. Центральная линия получается автоматически из контура (растр → утончение → трассировка), поэтому на декоративных и очень жирных шрифтах бывает неидеальна – смотрите образец под списком шрифтов.
+The full-screen editor shows source text on the left and a live handwritten page on the right.
 
-**Разметка текста:** `$формула$`, `![подпись](рисунок)`, `# H1`, `## H2`, `- пункт`, `1. пункт`, `> цитата`, `| таблица |` (вторая строка `|:--|:-:|--:|` задаёт выравнивание), `---` линия, `---page---` новая страница, `**жирный**`, `__подчёркнутый__`, `~~зачёркнутый~~`, `==в рамке==`, `x^2`, `H_2O`, `{{date}}`. Блок `<svg>…</svg>` прямо в тексте превращается в рисунок пером: растягивается под ширину страницы, надписи внутри рисуются выбранным шрифтом с высотой букв как у текста конспекта и сжимаются под «браузерную» ширину, стрелки-маркеры (`marker-end`) прорисовываются. Поворот рисунка: `<svg rotate="90" …>` (или 180/270). Фигуры с надписями (блоки, ячейки таблиц) автоматически растут под текст — соседние ячейки сдвигаются, общие границы сохраняются; линии не проходят черезнутрь таких фигур — обрезаются по контуру, а недотягивающиеся до рамок стрелки дотягиваются вдоль своего направления.
+- Click a letter on the page to move the source caret to that character. Caret and selection are visible on the page, which follows the caret. Use Ctrl+wheel or −/+ to zoom.
+- Headings, lists, formulas, drawings, and subscripts are highlighted. Unclosed `**`, `$`, and missing drawings are underlined in red.
+- The toolbar provides H1–H3, bold, underline, strikethrough, framed text, lists, quotes, indices, tables, rules, page breaks, undo/redo, and find/replace.
+- Choose grid, ruled, or blank paper and the line spacing. Measured pages use their real line spacing; free pages display the selected guide lines.
+- Formulas support `$1/2$`, `$(a+b)/(c-d)$`, `$\frac{a}{b}$`, roots, powers, indices, systems, sums, integrals, limits, vectors, Greek letters, and common mathematical symbols. Tall formulas occupy the required number of notebook rows.
+- The drawing editor includes pencil, line, arrow, rectangle, ellipse, polyline, coordinate axes, handwritten labels, move, erase, grid snapping, and undo/redo. SVG and PNG/JPG files can be imported. Double-click a drawing on the page to edit it.
+- Each drawing stroke can have its own pen colour. Multi-colour pages are grouped by colour with a pause and a pen-change prompt between colours.
+- Notes are stored locally, grouped by subject, searchable, copyable, exportable, and importable. Saving is automatic; Ctrl+S saves immediately.
+- Validation reports missing glyphs, formula errors, missing drawings, unclosed markup, long words, page counts, and whether the note fits 12/18/24/48/96-sheet notebooks. Browser spellcheck supports Russian and English.
 
-**Замер тетрадного листа ручкой** («📐 Замерить» на вкладке «Конспект» и на вкладке «G-код»). Стрелками подведите ручку к левому нижнему, правому нижнему и левому верхнему углу страницы, каждый раз «Запомнить»; по желанию – к пересечению линий клетки (строки лягут на линии) и к красной линии полей. Выберите тип тетради (клетка 5 мм / линейка 8 мм / без линий) и нажмите «Сохранить как левую» или «…как правую». Обе страницы запоминаются навсегда (в настройках программы), рабочее поле остаётся весь стол 21×30 см, а страницы видны на нём как настоящий тетрадный лист – бумага, клетка или линейка, красная линия полей, тень у корешка (и в 3D).
+### Handwriting
 
-**📖 Листы – объёмная тетрадь.** Кнопка «📖 Листы» над превью (и «📖 3D» у навигации страниц) показывает раскрытую тетрадь со всеми страницами конспекта: какой текст на какой странице и где. ◀ ▶ (или PageUp/PageDown) – перелистывание с анимацией переворота страницы; «▶ Писать» – анимация письма в настоящем порядке с движущейся ручкой, в конце листа страница переворачивается сама; скорость ×1…×100. Вращение мышью, колесо – масштаб.
+**Naturalness** varies letter size, rotation, position, and line baseline using a repeatable seed. Built-in single-line fonts include school cursive, fast handwriting, slanted handwriting, calligraphy, and hand-printed letters with Cyrillic and Latin coverage.
 
-**Превью многостраничного конспекта.** Все страницы ложатся на одно место бумаги друг за другом, поэтому плоское превью и 3D показывают одну страницу (или один разворот), «На превью: стр. N ◀ ▶» под навигацией страниц. В G-код уходят все страницы. Линии переездов (ручка поднята) скрываются кнопкой «〰 Скрыть переезды» над превью.
+Connected fonts join letters within a word from the actual exit point to the next actual entry point. A space breaks the connection. Custom entry and exit nodes are supported. Calligraphy lowercase letters use one continuous stroke; uppercase letters and digits use Great Vibes. The fonts are derived from SIL OFL fonts including Marck Script, Caveat, Bad Script, Great Vibes, and Neucha. See `LICENSE-fonts.txt`.
 
-**Где перо вверху и внизу – ещё до печати.** Кнопка «▲▼ Перо: вверх/вниз» над превью: сплошные линии – перо пишет; оранжевый пунктир – переезд с полным подъёмом; жёлтый пунктир – низкий подскок между буквами; зелёные точки – перо опускается, красные кружки – поднимается; легенда со счётчиками. В 3D переезды видны дугами над бумагой на своей настоящей высоте.
+Load TTF, OTF (including CFF and variable fonts), WOFF, SVG fonts, or Hershey `.jhf` fonts with **Load font** or drag-and-drop. Fonts are persisted in IndexedDB. WOFF2 is not supported; convert it to TTF first. Outline fonts can be rendered as a centre line, an outline, or an outline with hatching.
 
-**Перенос по слогам.** Слово, которое не помещается в строку, не уезжает целиком, а переносится по слогам с дефисом (русские правила: не оставлять одну букву, не отрывать «й», «ь», «ъ»). Галочка «Переносить слова по слогам» в «Строки и абзацы». Шаг строк можно уменьшать до 0.5 мм: ниже одной линии тетради (⇕−, стрелка ⇕ или поле «Шаг строк») он переходит на свой шаг.
+### Markup
 
-**Строки на линиях тетради.** «Строки на линиях» (раздел «Строки и абзацы» и панель внизу превью): «на каждой линии», «через одну», «через две» – шаг строк становится кратным шагу клетки/линейки замеренной тетради (или нарисованной клетки), и каждая строка текста лежит ровно на линии. ⇕ на листе и ⇕− / ⇕+ переключают «через сколько линий». На замеренной странице текст всегда начинается за красной линией полей.
+Use `$formula$`, `![caption](drawing)`, `# H1`, `## H2`, `- item`, `1. item`, `> quote`, Markdown-style tables, `---` rules, `---page---`, `**bold**`, `__underline__`, `~~strikethrough~~`, `==framed==`, `x^2`, `H_2O`, and `{{date}}`.
 
-**Новый конспект сразу настроен.** Программа запоминает настройки последнего конспекта (страница тетради, шрифт, размер, почерк, поля, строки, разлиновка…) – новый конспект начинается с них и сразу ложится на замеренный лист.
+An inline `<svg>…</svg>` block becomes a pen drawing. Labels use the selected handwriting font and default to the same height as the note text. Marker arrows are drawn, and `<svg rotate="90">`, `180`, or `270` rotates the image around its centre. Labelled shapes grow to fit their text, table cells remain aligned, lines are clipped around labelled shapes, and undersized arrows are extended to their target outlines.
 
-**Правка текста прямо на листе.** Когда выбран конспект, на листе в превью есть стрелки: ↔ / ↕ на рамке текста – поля слева, справа, сверху, снизу; ⇕ на второй строке – расстояние между строками; «A» – высота букв; ✥ в углу своего листа – передвинуть лист. Тяните мышью (Shift – без привязки к шагу), значение видно рядом. Внизу превью панель «Текст на листе»: ◀ ▶ ▲ ▼ сдвигают текст на 1 мм (с Shift – 5 мм), A− / A+ – размер букв, ⇕− / ⇕+ – шаг строк, ✕ – спрятать (вернуть: «✎ Править текст на листе»).
+### Notebook pages and printing
 
-**Где писать** (вверху вкладки «Конспект»): «Свой лист», «◧ Левая», «Правая ◨» или «Разворот» – нечётные страницы конспекта на левой странице, чётные на правой. На правой странице поля отражаются (широкое поле – с внешней стороны, у красной линии). Если обе страницы замерены в одном месте (тетрадь сдвигают под ручкой), перед правой страницей G-код делает паузу «Сдвиньте тетрадь…», перед следующей левой – «Переверните лист…»; если страницы лежат рядом – пауза только при перевороте листа. Положение страниц хранится в координатах станка: после переподключения используйте «Ручку не двигали – вернуть X… Y…».
+**Measure page** records the lower-left, lower-right, and upper-left corners of the real page, plus optional grid intersections and the red margin line. Left and right pages are stored separately in machine coordinates.
 
-**Лист:** формат (A4/A5/A6/B5/…/свой), поля, шаг строк (5 мм = клетка), привязка к линиям тетради, красная строка, выравнивание по ширине, разлиновка (линейка/клетка), линия полей, номера страниц, колонтитул.
-**Рукописность:** случайные (повторяемые по «зерну») смещения, поворот и разброс размера букв, «плавание» строки.
-**Порядок письма:** конспект пишется как рукой – строка за строкой, сверху вниз, змейкой: закончив строчку у её конца, следующую пишет от конца к началу, потом снова от начала к концу – перо не летит обратно через всю строку (галочка «Писать по порядку» в «Печать по частям»; без неё программа выбирает кратчайший путь пера и может начинать с середины). Остальные слои по-прежнему оптимизируются.
-**Печать по частям:** страница целиком или все подряд; между страницами в G‑код вставляется `M0` (смените лист), можно добавить паузу каждые N строк (макнуть перо) и начать с нужной строки после сбоя.
-Текст можно открыть/сохранить как `.txt` / `.md`.
+**Pages – 3D notebook** shows all note pages in an open notebook. PageUp/PageDown or the arrow controls turn pages with animation. **Write** animates the real pen order and automatically turns the page at the end. Speed ranges from ×1 to ×100.
 
-## Настольная версия (Windows)
+Flat and 3D previews show one page or spread at a time, while G-code contains all pages. Pen-up travel can be hidden. The pen-up/down overlay distinguishes writing, full-height travel, low hops, pen-down points, and pen-up points; 3D travel arcs show their actual height.
 
-Папка `desktop/` – та же программа в собственном окне (Electron) со списком COM-портов внутри. `desktop/start-windows.bat` запускает её, `desktop/build-windows.bat` собирает один portable `.exe`. Подробности – `desktop/README.md`.
+Optional syllable hyphenation splits words instead of moving the whole word to the next line. Line spacing can be reduced to 0.5 mm or aligned to every one, two, or more measured notebook lines. Text on a measured page starts outside the red margin.
+
+New notes inherit the previous page, font, size, margins, and ruling settings. Text can also be adjusted directly on the preview by dragging margin, size, line-spacing, and page-position handles.
+
+Choose a custom sheet, left page, right page, or spread. Right-page outer margins are mirrored. If both sides use the same machine position, G-code pauses for shifting or turning the notebook. After reconnection, restore the previous pen position before continuing.
+
+Notes are written top to bottom in serpentine order to avoid unnecessary travel. Jobs can contain one page or all pages, with `M0` between pages, optional pauses every N lines, and a selectable starting line after an interruption. Source text can be opened and saved as `.txt` or `.md`.
+
+## Windows desktop app
+
+The `desktop/` folder contains the same application in an Electron window with an integrated COM-port list. `desktop/start-windows.bat` rebuilds the current sources and launches the app, so source changes are included automatically. `desktop/build-windows.bat` creates a portable `.exe`; an NSIS installer can be built with `npm run dist-installer` from `desktop/`.
+
+## Support the project
+
+If GRBL‑Plotter Web saves you time, you can support development through [YooMoney](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125).
+
+License: GPL‑3.0‑or‑later. Bundled handwriting and interface fonts retain their SIL OFL licenses; see `LICENSE-fonts.txt` and `assets/GolosText-OFL.txt`.
