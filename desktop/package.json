@@ -1,0 +1,46 @@
+{
+  "name": "grbl-plotter-desktop",
+  "productName": "GRBL Plotter",
+  "version": "0.1.0",
+  "description": "Настольная версия GRBL-Plotter Web (Electron)",
+  "main": "main.js",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "author": "GRBL-Plotter Web",
+  "scripts": {
+    "prepare-app": "node scripts/prepare.js",
+    "start": "node scripts/prepare.js && electron .",
+    "dist": "node scripts/prepare.js && electron-builder --win portable",
+    "dist-installer": "node scripts/prepare.js && electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "local.grblplotter.desktop",
+    "productName": "GRBL Plotter",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "phone.js",
+      "app/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "portable"
+      ],
+      "artifactName": "GRBL-Plotter-${version}-portable.exe",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

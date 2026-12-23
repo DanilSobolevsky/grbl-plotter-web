@@ -1,0 +1,11 @@
+; 20 mm test square – pen plotter, Z pen
+G21 G90 G17 G94
+G0 Z3
+G0 X10 Y10
+G1 Z0 F500
+G1 X30 Y10 F1500
+G1 X30 Y30
+G1 X10 Y30
+G1 X10 Y10
+G0 Z3
+G0 X0 Y0

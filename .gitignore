@@ -1,0 +1,7 @@
+node_modules/
+release/
+.electron-test-profile/
+desktop/app/
+desktop/NVIDIA Corporation/
+*.log
+.DS_Store

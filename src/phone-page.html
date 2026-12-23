@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eceff4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#12151b" media="(prefers-color-scheme: dark)">
+<title>Плоттер – телефон</title>
+<style>
+:root{--bg:#eceff4;--panel:#ffffff;--panel2:#f3f5f9;--line:#dce1e8;--txt:#1b2232;--mut:#6c7589;--acc:#2d4fd7;--acc-t:#e8edff;--on-acc:#fff;--ok:#17915a;--err:#d23c4c;--err-t:#fde8ea;--warn:#a86e05;--warn-t:#fff3d6;--r:14px;--shadow:0 1px 2px rgba(22,32,64,.06),0 8px 24px rgba(22,32,64,.10);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--panel:#191d25;--panel2:#212632;--line:#2c3240;--txt:#e4e8f0;--mut:#8b94a7;--acc:#7d93ff;--acc-t:rgba(125,147,255,.15);--on-acc:#0d1122;--ok:#45c384;--err:#f0717e;--err-t:rgba(240,113,126,.15);--warn:#e5b341;--warn-t:rgba(229,179,65,.14);--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.45);color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;min-height:100dvh}
+header{display:flex;align-items:center;gap:9px;padding:12px 12px 10px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;font-weight:650;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut);flex:none}
+.dot.on{background:var(--ok)} .dot.bad{background:var(--err)}
+main{flex:1;overflow:auto;padding:14px 14px 96px}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{background:none;border:0;color:var(--mut);padding:8px 2px 9px;font:inherit;font-size:12px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.on{color:var(--acc)}
+.sec{display:none}.sec.on{display:block}
+button.b,label.b,a.b{border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:12px;padding:12px 14px;font:inherit;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.icon{padding:10px;width:46px;height:46px;flex:none}
+button.b:active{transform:scale(.98)}
+button.pri,label.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+button.dng{background:var(--panel);border-color:color-mix(in srgb,var(--err) 45%,var(--line));color:var(--err)}
+button:disabled{opacity:.45}
+.list{display:flex;flex-direction:column;gap:2px}
+.subj{font-size:12.5px;color:var(--mut);margin:16px 4px 6px;text-transform:none}
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px;display:flex;flex-direction:column;gap:2px}
+.doc b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc small{color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1;min-width:0}
+input,textarea,select{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 12px;font:inherit}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-t)}
+#lang{width:118px;flex:none;padding:7px 6px;font-size:13px;border-radius:10px}
+.saved{font-size:12px;color:var(--mut);max-width:82px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:380px){#lang{width:104px;font-size:12px}header{gap:7px}header h1{font-size:15px}}
+textarea{min-height:58vh;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.edtools{display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.edtools button{flex:none;min-width:44px;padding:9px 10px}
+.hint{color:var(--mut);font-size:13.5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.big{font-size:40px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--acc);width:0;transition:width .4s}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ctl .stop{grid-column:1/-1}
+.m0{background:var(--warn-t);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);border-left:4px solid var(--warn);color:var(--txt);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;font-weight:600}
+.shot{width:100%;border-radius:var(--r);display:block;margin:10px 0;background:#000}
+.toast{position:fixed;left:14px;right:14px;bottom:84px;background:var(--txt);color:var(--panel);box-shadow:var(--shadow);border-radius:12px;padding:12px 14px;z-index:9;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+[dir=rtl] .m0{border-left:1px solid color-mix(in srgb,var(--warn) 40%,transparent);border-right:4px solid var(--warn)}
+</style>
+</head>
+<body>
+<header><span class="dot" id="dot"></span><h1 id="hdr">Плоттер</h1><span class="saved" id="saved"></span><select id="lang" aria-label="Язык интерфейса"></select></header>
+<main>
+  <section class="sec on" id="s-notes">
+    <div id="notesList">
+      <div class="card" style="margin-bottom:10px">
+        <b>Конспект с фото</b>
+        <p class="hint">Сфотографируйте страницу заметок, доску или слайд – компьютер распознает текст и создаст здесь новый конспект.</p>
+        <label class="b pri" style="display:flex;margin-top:8px;padding:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.8-2.5h6.4L17 8h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg> Сфотографировать<input type="file" id="ocrPhoto" accept="image/*" capture="environment" hidden></label>
+        <label class="b" style="display:flex;margin-top:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l4.5-4.5 3.5 3.5 3-3L20 17M15.5 9.5h.01"/></svg> Выбрать из галереи<input type="file" id="ocrGallery" accept="image/*" hidden></label>
+        <p id="ocrMsg" class="hint"></p>
+      </div>
+      <div class="row" style="margin-bottom:6px"><input id="q" placeholder="Поиск по конспектам" class="grow"><button class="b pri icon" id="newDoc" aria-label="Новый конспект"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="list" id="docs"></div>
+    </div>
+    <div id="notesEdit" style="display:none">
+      <div class="row"><button class="b icon" id="back" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button><input id="title" placeholder="Название (по первой строке)" class="grow" dir="auto"></div>
+      <div class="row" style="margin-top:8px"><input id="subject" placeholder="Предмет" dir="auto"></div>
+      <div class="edtools">
+        <button class="b" data-ins="# ">H1</button><button class="b" data-ins="## ">H2</button><button class="b" data-wrap="**">Ж</button><button class="b" data-wrap="__">П</button>
+        <button class="b" data-ins="- ">•</button><button class="b" data-ins="1. ">1.</button><button class="b" data-wrap="$">$ x $</button><button class="b" data-ins="^{2}">x²</button><button class="b" data-ins="_{1}">x₁</button><button class="b" data-ins="---page---">стр.</button>
+      </div>
+      <textarea id="text" spellcheck="true" lang="ru" dir="auto" placeholder="Текст конспекта…"></textarea>
+      <p class="hint">Сохраняется само и сразу появляется на компьютере. Формулы – между $…$, рисунки – на компьютере.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="s-scan">
+    <div class="card">
+      <b>Шрифт из своего почерка</b>
+      <p class="hint">1) Распечатайте шаблон (или пусть его нарисует плоттер), 2) впишите в клетки буквы своей ручкой, 3) сфотографируйте лист сверху, целиком, без тени.</p>
+      <label class="b pri" style="display:flex;margin-top:10px;padding:16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.8-2.5h6.4L17 8h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg> Сфотографировать лист<input type="file" id="photo" accept="image/*" capture="environment" hidden></label>
+      <label class="b" style="display:flex;margin-top:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l4.5-4.5 3.5 3.5 3-3L20 17M15.5 9.5h.01"/></svg> Выбрать из галереи<input type="file" id="gallery" accept="image/*" hidden></label>
+      <img class="shot" id="shot" alt="" style="display:none">
+      <p id="scanMsg" class="hint"></p>
+    </div>
+    <div class="card">
+      <b>Шаблон</b>
+      <p class="hint">Откройте и распечатайте с телефона или с компьютера (на компьютере: «Мой почерк» → «Печать шаблона»).</p>
+      <div class="row"><a class="b" style="text-decoration:none;text-align:center;flex:1" id="t0" target="_blank">Лист 1</a><a class="b" style="text-decoration:none;text-align:center;flex:1" id="t1" target="_blank">Лист 2</a><a class="b" style="text-decoration:none;text-align:center;flex:1" id="t2" target="_blank">Лист 3</a></div>
+      <p class="hint" id="fontsInfo"></p>
+    </div>
+  </section>
+
+  <section class="sec" id="s-plot">
+    <div class="m0" id="m0" style="display:none"></div>
+    <div class="card">
+      <div class="hint" id="pState">—</div>
+      <div class="big" id="pPct">—</div>
+      <div class="bar"><i id="pBar"></i></div>
+      <div class="hint" id="pInfo"></div>
+    </div>
+    <div class="ctl">
+      <button class="b" id="bPause"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg> Пауза</button>
+      <button class="b pri" id="bResume"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5v13M9.5 6.2v11.6a.7.7 0 0 0 1.1.6l8.6-5.8a.7.7 0 0 0 0-1.2l-8.6-5.8a.7.7 0 0 0-1.1.6z"/></svg> Продолжить</button>
+      <button class="b dng stop" id="bStop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5h11v11h-11z"/></svg> Стоп</button>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <b>Высота ручки по фото</b>
+      <p class="hint">На компьютере: «Высота пера» → «По фото» → «Нарисовать карточку». Затем снимите карточку сверху, чтобы все четыре кружка были в кадре.</p>
+      <label class="b pri" style="display:flex;margin-top:10px;padding:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.8-2.5h6.4L17 8h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg> Фото карточки<input type="file" id="penPhoto" accept="image/*" capture="environment" hidden></label>
+      <p id="penMsg" class="hint"></p>
+    </div>
+    <p class="hint" style="margin-top:14px">«Продолжить» – после смены ручки или листа, когда плоттер остановился и ждёт. Запуск нового задания – только на компьютере.</p>
+  </section>
+</main>
+<nav>
+  <button class="on" data-s="notes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h8l3.5 3.5v13.5h-11.5zM14.5 3.5V7H18M9 11h6M9 14h6M9 17h4"/></svg>Конспекты</button>
+  <button data-s="scan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.8-2.5h6.4L17 8h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg>Почерк</button>
+  <button data-s="plot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.2L15.6 5.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19 4 20zM13.5 7.3l3.2 3.2"/></svg>Плоттер</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  const K = new URLSearchParams(location.search).get('k') || '';
+  const $ = (s) => document.querySelector(s);
+  const api = async (path, opt = {}) => {
+    const r = await fetch(path + (path.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(K), opt);
+    const t = r.headers.get('content-type') || '';
+    const body = t.includes('json') ? await r.json() : await r.text();
+    if (!r.ok) throw new Error((body && body.error) || r.status);
+    return body;
+  };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const LANGS = [['en', 'English'], ['ru', 'Русский'], ['zh', '中文'], ['zh-Hans', '中文（简体）'], ['hi', 'हिन्दी'], ['es', 'Español'], ['ar', 'العربية'], ['fr', 'Français'], ['bn', 'বাংলা'], ['pt', 'Português'], ['id', 'Bahasa Indonesia']];
+  const validLang = (code) => LANGS.some(([x]) => x === code);
+  let lang = 'ru', langSaved = false, dict = {}, langRequest = 0;
+  try { const saved = localStorage.getItem('gpw-phone-language'); if (validLang(saved)) { lang = saved; langSaved = true; } } catch (e) {}
+  const tr = (source) => dict[String(source).replace(/\s+/g, ' ').trim()] || source;
+  const fmt = (source, values = {}) => tr(source).replace(/\{([^{}]+)\}/g, (m, key) => Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : m);
+  const number = (n, digits = 1) => Number(n).toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  $('#lang').innerHTML = LANGS.map(([code, name]) => `<option value="${code}">${name}</option>`).join('');
+  $('#lang').value = lang;
+
+  const originals = new WeakMap(), attrOriginals = new WeakMap();
+  const dynamic = 'script,style,select,#docs,#hdr,#saved,#ocrMsg,#scanMsg,#fontsInfo,#pState,#pPct,#pInfo,#m0,#penMsg,#toast';
+  function translateStatic() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const el = node.parentElement;
+      if (!el || el.closest(dynamic) || !node.nodeValue.trim()) continue;
+      if (!originals.has(node)) originals.set(node, node.nodeValue);
+      const source = originals.get(node), out = tr(source);
+      node.nodeValue = source.replace(/^(\s*)[\s\S]*?(\s*)$/, (m, a, b) => a + out + b);
+    }
+    for (const el of document.querySelectorAll('[placeholder],[title],[aria-label]')) {
+      if (el.closest('select')) continue;
+      let all = attrOriginals.get(el); if (!all) { all = {}; attrOriginals.set(el, all); }
+      for (const name of ['placeholder', 'title', 'aria-label']) {
+        if (!el.hasAttribute(name)) continue;
+        if (!all[name]) all[name] = el.getAttribute(name);
+        el.setAttribute(name, tr(all[name]));
+      }
+    }
+    document.title = tr('Плоттер – телефон');
+  }
+
+  let st = null, online = false, editing = null;
+  const messages = { ocr: null, scan: null, pen: null, saved: null, toast: null };
+  function putMessage(name, key, values = {}) {
+    messages[name] = key ? { key, values } : null;
+    renderMessage(name);
+  }
+  function renderMessage(name) {
+    const rec = messages[name];
+    const id = { ocr: '#ocrMsg', scan: '#scanMsg', pen: '#penMsg', saved: '#saved', toast: '#toast' }[name];
+    if (id) $(id).textContent = rec ? fmt(rec.key, rec.values) : '';
+  }
+  function refreshDynamic() {
+    for (const name of Object.keys(messages)) renderMessage(name);
+    $('#hdr').textContent = tr(online ? 'Плоттер · на связи' : 'Нет связи с компьютером');
+    if (st) { if (!editing) renderDocs(); renderPlot(); renderFonts(); }
+  }
+  async function setLanguage(next, persist = true) {
+    if (!validLang(next)) next = 'ru';
+    if (persist) { langSaved = true; try { localStorage.setItem('gpw-phone-language', next); } catch (e) {} }
+    const request = ++langRequest;
+    try {
+      const r = await api('/api/i18n?lang=' + encodeURIComponent(next));
+      if (request !== langRequest) return;
+      lang = r.lang; dict = r.strings || {};
+      document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      $('#lang').value = lang; $('#text').lang = lang;
+      translateStatic(); refreshDynamic();
+    } catch (e) { if (persist) toastMessage('Нет связи с компьютером'); }
+  }
+  $('#lang').onchange = () => setLanguage($('#lang').value);
+
+  let toastTimer;
+  function toastMessage(key, values = {}) {
+    putMessage('toast', key, values);
+    const e = $('#toast'); e.classList.add('on'); clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => e.classList.remove('on'), 2600);
+  }
+
+  /* tabs */
+  let tab = 'notes';
+  document.querySelector('nav').onclick = (e) => { const b = e.target.closest('[data-s]'); if (!b) return; tab = b.dataset.s; document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b)); document.querySelectorAll('.sec').forEach((s) => s.classList.toggle('on', s.id === 's-' + tab)); poll(); };
+
+  /* state */
+  async function poll() {
+    try { st = await api('/api/state'); online = true; } catch (e) { online = false; }
+    $('#dot').className = 'dot ' + (online ? 'on' : 'bad');
+    $('#hdr').textContent = tr(online ? 'Плоттер · на связи' : 'Нет связи с компьютером');
+    if (!online || !st) return;
+    if (!langSaved && validLang(st.lang) && st.lang !== lang) await setLanguage(st.lang, false);
+    if (!editing) renderDocs();
+    renderPlot(); renderFonts();
+  }
+  function renderFonts() { putMessage('fonts', ''); $('#fontsInfo').textContent = st.fonts.length ? fmt('Ваши шрифты: {fonts}', { fonts: st.fonts.map((f) => `${f.name} (${f.n})`).join(', ') }) : ''; }
+  setInterval(poll, 2000);
+
+  /* notes */
+  let dirty = false, saveT = null;
+  function renderDocs() {
+    const q = $('#q').value.trim().toLowerCase(), groups = new Map();
+    for (const d of st.notes.filter((d) => !q || (d.title + ' ' + d.subject).toLowerCase().includes(q))) { const k = d.subject || tr('Без предмета'); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(d); }
+    const when = (t) => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString(lang); };
+    $('#docs').innerHTML = groups.size ? [...groups].map(([k, L]) => `<div class="subj">${esc(k)}</div>` + L.map((d) => `<div class="doc" data-id="${d.id}"><b>${esc(d.title)}</b><small>${when(d.upd)} · ${fmt('{len} зн.', { len: d.len })}</small></div>`).join('<div style="height:6px"></div>')).join('') : `<p class="hint">${esc(tr('Конспектов пока нет – создайте первый кнопкой справа от поиска'))}</p>`;
+  }
+  $('#q').oninput = renderDocs;
+  $('#docs').onclick = async (e) => { const d = e.target.closest('[data-id]'); if (!d) return; try { openDoc(await api('/api/doc?id=' + encodeURIComponent(d.dataset.id))); } catch (er) { toastMessage('Не открылся: {error}', { error: tr(er.message) }); } };
+  $('#newDoc').onclick = () => openDoc({ id: '', title: '', subject: '', text: '# ' });
+  function openDoc(d) {
+    editing = d; dirty = false;
+    $('#notesList').style.display = 'none'; $('#notesEdit').style.display = '';
+    $('#title').value = d.title && d.title !== 'Без названия' ? d.title : ''; $('#subject').value = d.subject || ''; $('#text').value = d.text || '';
+    putMessage('saved', '');
+    if (!d.id) $('#text').focus();
+  }
+  const save = async () => {
+    if (!editing || !dirty) return; dirty = false;
+    putMessage('saved', 'сохраняю…');
+    try {
+      const r = await api('/api/doc', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: editing.id, text: $('#text').value, title: $('#title').value, subject: $('#subject').value }) });
+      editing.id = r.doc.id; putMessage('saved', 'сохранено ✓');
+    } catch (e) { dirty = true; putMessage('saved', 'не сохранено'); toastMessage('Нет связи – сохраню, когда появится'); }
+  };
+  const changed = () => { dirty = true; putMessage('saved', '…'); clearTimeout(saveT); saveT = setTimeout(save, 1200); };
+  $('#text').oninput = changed; $('#title').oninput = changed; $('#subject').oninput = changed;
+  setInterval(() => { if (dirty) save(); }, 8000);
+  $('#back').onclick = async () => { clearTimeout(saveT); await save(); editing = null; $('#notesEdit').style.display = 'none'; $('#notesList').style.display = ''; poll(); };
+  document.querySelector('.edtools').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return; const ta = $('#text'); ta.focus();
+    const a = ta.selectionStart, z = ta.selectionEnd, v = ta.value;
+    if (b.dataset.wrap) { const w = b.dataset.wrap, sel = v.slice(a, z) || tr('текст'); ta.setRangeText(w + sel + w, a, z, 'end'); ta.setSelectionRange(a + w.length, a + w.length + sel.length); }
+    else { const ins = b.dataset.ins; if (/^(#|-|1\.)/.test(ins) || ins === '---page---') { const s = v.lastIndexOf('\n', a - 1) + 1; ta.setRangeText(ins === '---page---' ? (a > s ? '\n' : '') + ins + '\n' : ins, ins === '---page---' ? a : s, ins === '---page---' ? a : s, 'end'); } else ta.setRangeText(ins, a, z, 'end'); }
+    changed();
+  };
+
+  /* photos */
+  for (let i = 0; i < 3; i++) $('#t' + i).href = '/api/template?p=' + i + '&k=' + encodeURIComponent(K);
+  async function sendPhoto(file) {
+    if (!file) return;
+    putMessage('scan', 'Готовлю снимок…');
+    const url = URL.createObjectURL(file); $('#shot').src = url; $('#shot').style.display = 'block';
+    try {
+      const img = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = url; });
+      const k = Math.min(1, 2600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.9));
+      putMessage('scan', 'Отправляю ({size} МБ)…', { size: number(blob.size / 1e6) });
+      const r = await api('/api/scan', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+      putMessage('scan', r.found ? 'Лист на компьютере, кружки найдены. Подойдите к компьютеру: «Распознать» → проверьте буквы → «Сохранить шрифт».' : 'Лист на компьютере, но кружки по углам не нашлись – поставьте точки вручную на компьютере или переснимите: весь лист в кадре, сверху.');
+    } catch (e) { putMessage('scan', 'Не отправилось: {error}', { error: tr(e.message) }); }
+  }
+  $('#photo').onchange = (e) => sendPhoto(e.target.files[0]);
+  async function sendOcr(file) {
+    if (!file) return;
+    putMessage('ocr', 'Готовлю снимок…');
+    try {
+      const blob = await shrink(file);
+      putMessage('ocr', 'Отправляю и распознаю на компьютере ({size} МБ)…', { size: number(blob.size / 1e6) });
+      const r = await api('/api/ocr', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+      putMessage('ocr', 'Готово: «{title}» – {len} знаков.', { title: r.title, len: r.len });
+      renderDocs();
+    } catch (e) { putMessage('ocr', 'Не получилось: {error}', { error: tr(e.message) }); }
+  }
+  $('#ocrPhoto').onchange = (e) => sendOcr(e.target.files[0]);
+  $('#ocrGallery').onchange = (e) => sendOcr(e.target.files[0]);
+  async function shrink(file) {
+    const url = URL.createObjectURL(file);
+    const img = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = url; });
+    const k = Math.min(1, 2600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.9));
+  }
+  $('#penPhoto').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    putMessage('pen', 'Отправляю…');
+    try {
+      const r = await api('/api/penscan', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: await shrink(f) });
+      if (!r.ok) putMessage('pen', 'Кружки не нашлись или фото слишком тёмное – переснимите сверху, при свете.');
+      else if (r.solid < 0) putMessage('pen', 'Ровной черточки нет – на компьютере увеличьте «Искать до» и нарисуйте карточку снова.');
+      else putMessage('pen', 'Ручка пишет ровно с черточки {line}. Низ: Z {z} – подтвердите на компьютере.', { line: r.solid + 1, z: number(r.z) });
+    } catch (err) { putMessage('pen', 'Не отправилось: {error}', { error: tr(err.message) }); }
+    e.target.value = '';
+  };
+  $('#gallery').onchange = (e) => sendPhoto(e.target.files[0]);
+
+  /* plotter */
+  const STATE = { Idle: 'Ожидает', Run: 'Пишет', Hold: 'Пауза', Jog: 'Движение', Alarm: 'Авария (ALARM)', Door: 'Дверь', Home: 'Поиск нуля', Sleep: 'Моторы выключены', Check: 'Проверка', Disconnected: 'Плоттер не подключён', Connecting: 'Подключается…' };
+  const duration = (s) => { s = Math.max(0, s | 0); const h = (s / 3600) | 0, m = ((s % 3600) / 60) | 0, x = s % 60; return (h ? fmt('{h} ч', { h }) + ' ' : '') + (m ? fmt('{m} мин', { m }) + ' ' : '') + (h ? '' : fmt('{s} с', { s: x })); };
+  function renderPlot() {
+    const p = st.plotter, j = p.job;
+    $('#pState').textContent = tr(STATE[p.state] || p.state);
+    const run = j && (j.state === 'running' || j.state === 'paused');
+    $('#pPct').textContent = j ? (j.state === 'done' ? tr('Готово') : j.pct.toFixed(0) + ' %') : p.connected ? tr('Нет задания') : '—';
+    $('#pBar').style.width = (j ? (j.state === 'done' ? 100 : j.pct) : 0) + '%';
+    let info = '';
+    if (j) {
+      const eta = j.acked > 20 && j.state === 'running' ? (j.elapsed / j.acked) * (j.total - j.acked) : null;
+      info = fmt('{acked} из {total} строк · прошло {elapsed}', { acked: j.acked, total: j.total, elapsed: duration(j.elapsed) }) + (eta !== null ? ' · ' + fmt('осталось ~{eta}', { eta: duration(eta) }) : '') + (j.errors ? ' · ' + fmt('ошибок: {errors}', { errors: j.errors }) : '');
+    } else if (p.connected) info = p.lines ? fmt('Готово к печати: {lines} строк G‑кода. Запуск – на компьютере.', { lines: p.lines }) : tr('Задание не подготовлено.');
+    $('#pInfo').textContent = info;
+    const m0 = j && j.m0 && /Hold/.test(p.state);
+    $('#m0').style.display = m0 ? '' : 'none'; if (m0) $('#m0').textContent = fmt('{message} – затем «Продолжить»', { message: j.m0 });
+    $('#bPause').disabled = !(p.connected && j && j.state === 'running' && !/Hold/.test(p.state));
+    $('#bResume').disabled = !(p.connected && (/Hold|Door/.test(p.state) || (j && (j.state === 'paused' || j.state === 'error'))));
+    $('#bStop').disabled = !(p.connected && (run || /Run|Hold|Jog|Home/.test(p.state)));
+  }
+  const job = async (action) => { try { const r = await api('/api/job', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) }); st.plotter = r.plotter; renderPlot(); } catch (e) { toastMessage(tr(e.message)); } };
+  $('#bPause').onclick = () => job('pause');
+  $('#bResume').onclick = () => job('resume');
+  $('#bStop').onclick = () => { if (confirm(tr('Остановить задание? Позиция может сбиться.'))) job('stop'); };
+
+  translateStatic();
+  if (langSaved) setLanguage(lang, false);
+  poll();
+})();
+</script>
+</body>
+</html>

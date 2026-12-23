@@ -1,0 +1,8 @@
+{
+  "name": "grbl-plotter-web",
+  "version": "0.1.0",
+  "description": "Web-based G-code sender and generator for GRBL pen plotters / lasers (inspired by GRBL-Plotter)",
+  "private": true,
+  "scripts": { "build": "node build.js", "test": "node test/run.js", "dev": "node build.js && node tools/dev-server.js", "serve": "python3 -m http.server 8080 -d dist" },
+  "license": "GPL-3.0-or-later"
+}
