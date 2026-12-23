@@ -174,7 +174,7 @@ npm test        # 154 теста: геометрия, G‑код, импорт, 
 
 ## Настольная версия (Windows)
 
-Готовый **`GRBL-Plotter-0.1.0-portable.exe`** можно скачать в [последнем релизе](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest) – установка не требуется.
+Готовый **`GRBL-Plotter-0.1.0-portable.exe`** можно скачать в [последнем релизе](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest) – установка не требуется. Текущий EXE не подписан; статус заявки SignPath Foundation и правила конфиденциальности указаны в [политике подписи кода](CODE_SIGNING.md).
 
 Папка `desktop/` – та же программа в собственном окне (Electron) со списком COM-портов внутри. `desktop/start-windows.bat` собирает текущие исходники и запускает приложение, поэтому все изменения попадают в него автоматически. `desktop/build-windows.bat` собирает один portable `.exe`. Подробности – `desktop/README.md`.
 

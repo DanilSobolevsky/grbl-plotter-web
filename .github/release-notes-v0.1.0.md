@@ -6,6 +6,8 @@
 |---|---|---|
 | ![Main window](https://raw.githubusercontent.com/DanilSobolevsky/grbl-plotter-web/main/assets/screenshots/main-window.png) | ![Note editor](https://raw.githubusercontent.com/DanilSobolevsky/grbl-plotter-web/main/assets/screenshots/note-editor.png) | ![3D plotter](https://raw.githubusercontent.com/DanilSobolevsky/grbl-plotter-web/main/assets/screenshots/plotter-3d.png) |
 
+**[Code signing policy](https://github.com/DanilSobolevsky/grbl-plotter-web/blob/main/CODE_SIGNING.md):** SignPath Foundation application pending; the current EXE is unsigned.
+
 ## English
 
 A browser and Windows application for GRBL pen plotters, lasers, and drag knives. Import vector graphics, images, PDF and DOCX notes, generate G-code, preview the job in 2D or 3D, and control the machine over USB.

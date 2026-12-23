@@ -58,7 +58,7 @@ The interface language can be changed next to Help and Theme. Available language
 
 ### Windows
 
-Download **`GRBL-Plotter-0.1.0-portable.exe`** from the [latest release](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest). It runs without installation.
+Download **`GRBL-Plotter-0.1.0-portable.exe`** from the [latest release](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest). It runs without installation. The current EXE is unsigned; see the [Code signing policy](CODE_SIGNING.md) for the SignPath Foundation application status and privacy commitments.
 
 ### Browser
 
