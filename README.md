@@ -1,6 +1,6 @@
 # GRBL‑Plotter Web
 
-**English | [Русский](README.ru.md)**
+**English · [Русский](README.ru.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)**
 
 [![Download for Windows](https://img.shields.io/badge/Download-Windows_EXE-2563EB)](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest)
 [![Donate](https://img.shields.io/badge/Donate-YooMoney-8B5CF6)](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125)
@@ -185,6 +185,10 @@ Notes are written top to bottom in serpentine order to avoid unnecessary travel.
 ## Windows desktop app
 
 The `desktop/` folder contains the same application in an Electron window with an integrated COM-port list. `desktop/start-windows.bat` rebuilds the current sources and launches the app, so source changes are included automatically. `desktop/build-windows.bat` creates a portable `.exe`; an NSIS installer can be built with `npm run dist-installer` from `desktop/`.
+
+## Automatic Windows builds
+
+The **Build Windows EXE** workflow in `.github/workflows/build-windows.yml` runs the test suite, builds the portable application, and attaches the EXE to the matching GitHub Release when a `v*` tag is pushed. You can also run it manually from the **Actions** tab; manual runs provide the EXE as a workflow artifact without modifying any release.
 
 ## Support the project
 

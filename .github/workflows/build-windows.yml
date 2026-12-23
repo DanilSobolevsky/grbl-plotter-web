@@ -1,0 +1,60 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Test, build and publish portable EXE
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - name: Build portable Windows application
+        working-directory: desktop
+        run: npm run dist
+
+      - name: Upload EXE as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GRBL-Plotter-Windows
+          path: desktop/release/GRBL-Plotter-*-portable.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Attach EXE to the GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" \
+              --title "GRBL Plotter Web ${RELEASE_TAG#v}" \
+              --generate-notes
+          fi
+          gh release upload "$RELEASE_TAG" \
+            desktop/release/GRBL-Plotter-*-portable.exe \
+            --clobber

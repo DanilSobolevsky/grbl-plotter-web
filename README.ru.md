@@ -1,6 +1,6 @@
 # GRBL‑Plotter Web
 
-**[English](README.md) | Русский**
+**[English](README.md) · Русский · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)**
 
 [![Скачать для Windows](https://img.shields.io/badge/Скачать-Windows_EXE-2563EB)](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest)
 [![Пожертвовать](https://img.shields.io/badge/Пожертвовать-YooMoney-8B5CF6)](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125)
@@ -177,6 +177,10 @@ npm test        # 153 теста: геометрия, G‑код, импорт, 
 Готовый **`GRBL-Plotter-0.1.0-portable.exe`** можно скачать в [последнем релизе](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest) – установка не требуется.
 
 Папка `desktop/` – та же программа в собственном окне (Electron) со списком COM-портов внутри. `desktop/start-windows.bat` собирает текущие исходники и запускает приложение, поэтому все изменения попадают в него автоматически. `desktop/build-windows.bat` собирает один portable `.exe`. Подробности – `desktop/README.md`.
+
+## Автоматическая сборка Windows
+
+Workflow **Build Windows EXE** в `.github/workflows/build-windows.yml` запускает тесты, собирает portable‑приложение и прикрепляет EXE к соответствующему релизу при отправке тега `v*`. Его также можно запустить вручную на вкладке **Actions**: в этом случае EXE сохраняется как артефакт workflow, а существующие релизы не изменяются.
 
 ## Поддержать проект
 
