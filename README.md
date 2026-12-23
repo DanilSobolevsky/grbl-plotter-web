@@ -7,6 +7,12 @@
 
 A web-based alternative to [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter): import vector graphics and images, generate G-code, and send it to a GRBL pen plotter, laser, or drag knife over USB directly from a browser using Web Serial. The web build is a single HTML file with no runtime dependencies.
 
+## Screenshots
+
+| Main window | Handwritten note editor | 3D plotter preview |
+|---|---|---|
+| [![Main GRBL Plotter Web window](assets/screenshots/main-window.png)](assets/screenshots/main-window.png) | [![Handwritten note editor](assets/screenshots/note-editor.png)](assets/screenshots/note-editor.png) | [![3D plotter preview](assets/screenshots/plotter-3d.png)](assets/screenshots/plotter-3d.png) |
+
 ## Your own handwriting
 
 Turn a notebook into pages written in **your own handwriting**. Open **Notes → My handwriting from a sheet**, or use **My handwriting** in the note editor:

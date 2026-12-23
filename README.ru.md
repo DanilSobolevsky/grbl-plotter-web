@@ -8,6 +8,12 @@
 Веб‑аналог [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter): импорт векторной графики и растров → G‑код для пен‑плоттера / лазера /
 ножа → отправка на контроллер GRBL по USB прямо из браузера (Web Serial). Один HTML‑файл, без установки и зависимостей.
 
+## Скриншоты
+
+| Главное окно | Редактор рукописного конспекта | 3D‑модель плоттера |
+|---|---|---|
+| [![Главное окно GRBL Plotter Web](assets/screenshots/main-window.png)](assets/screenshots/main-window.png) | [![Редактор рукописного конспекта](assets/screenshots/note-editor.png)](assets/screenshots/note-editor.png) | [![3D‑модель плоттера](assets/screenshots/plotter-3d.png)](assets/screenshots/plotter-3d.png) |
+
 ## Мой почерк – шрифт по листочку
 
 Конспект можно писать **вашим собственным почерком**. Вкладка «Конспект» → «✍ Мой почерк по листочку…» (или кнопка «✍ Мой почерк» в редакторе конспекта):
