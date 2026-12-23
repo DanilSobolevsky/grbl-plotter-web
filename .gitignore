@@ -3,5 +3,10 @@ release/
 .electron-test-profile/
 desktop/app/
 desktop/NVIDIA Corporation/
+desktop/release-*/
+desktop/test-release/
+desktop/test-release-*/
+desktop/test-profile*/
+desktop/verify-profile*/
 *.log
 .DS_Store
