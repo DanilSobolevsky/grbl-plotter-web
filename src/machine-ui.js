@@ -189,7 +189,7 @@
     footer.innerHTML = `<span>Станок: <b>${esc(st.state)}</b></span>` +
       `<span>WPos <b>${st.wpos.x.toFixed(2)}, ${st.wpos.y.toFixed(2)}, ${st.wpos.z.toFixed(2)}</b></span>` +
       (j ? `<span>Задание: <b>${j.state}</b> ${j.acked}/${j.total}</span>` : '') +
-      `<span class="sp"></span><span>${S.lines.length} строк G‑кода</span><span>GRBL‑Plotter Web</span>`;
+      `<span class="sp"></span><span>${GP.i18n.format('{lines} строк G‑кода', { lines: S.lines.length })}</span><span>GRBL‑Plotter Web</span>`;
   }
 
   /* job */

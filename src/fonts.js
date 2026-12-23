@@ -182,12 +182,17 @@
     if (isCFF) cffPolys = makeCFF(u8, T['CFF '].off, T['CFF '].len, tol);
 
     const polysOf = (gid) => (isCFF ? cffPolys(gid) : glyfPolys(gid));
+    const rawGid = (gid) => {
+      if (!(gid > 0) || gid >= numGlyphs) return null;
+      return { adv: advance(gid), polys: polysOf(gid) };
+    };
     const font = {
       kind: 'outline', name: family || 'Шрифт', upem, ascent, descent, format: isCFF ? 'OpenType (CFF)' : 'TrueType', numGlyphs,
       gid: (ch) => cmapGid(ch.codePointAt(0)),
       has: (ch) => cmapGid(ch.codePointAt(0)) > 0 || ch === ' ',
-      /** native-unit glyph: { adv, polys:[[x,y]…] } */
-      raw(ch) { const gid = cmapGid(ch.codePointAt(0)); if (!gid && ch !== ' ') return null; return { adv: advance(gid), polys: polysOf(gid) }; },
+      /** Native-unit glyphs by Unicode or by a shaped HarfBuzz glyph ID. */
+      rawGid,
+      raw(ch) { const gid = cmapGid(ch.codePointAt(0)); if (!gid && ch !== ' ') return null; return ch === ' ' && !gid ? { adv: advance(0), polys: [] } : rawGid(gid); },
     };
     // cap height: OS/2 sCapHeight, else measured from "H"
     let cap = 0;
@@ -677,6 +682,27 @@
   /* ------------------------------------------------------------------ normalised glyph access */
   const cacheOf = (font) => font._cache || (font._cache = new Map());
 
+  const normalise = (font, raw, mode, hatch) => {
+    if (!raw) return null;
+    const k = 1 / font.cap;
+    if (font.kind === 'stroke') {
+      const res = { adv: raw.adv * k, strokes: raw.strokes.map((s) => ({ pts: s.pts.map((p) => [p[0] * k, p[1] * k]), closed: s.closed })), stroke: true };
+      if (raw.j) res.j = raw.j; // ручные точки стыка из редактора почерка (в cap-единицах, не масштабируются)
+      return res;
+    }
+    const polys = raw.polys.map((pl) => pl.map((p) => [p[0] * k, p[1] * k]));
+    let strokes;
+    if (mode === 'skeleton') strokes = skeleton(polys);
+    else {
+      strokes = polys.map((pl) => ({ pts: pl, closed: true }));
+      if (mode === 'hatch' && polys.length) {
+        const lines = G.hatch(polys.map((pl) => G.path(pl, { closed: true })), { spacing: Math.max(0.01, hatch), angle: 45, cross: false, zigzag: true });
+        strokes = strokes.concat(lines.map((l) => ({ pts: l.pts, closed: false })));
+      }
+    }
+    return { adv: raw.adv * k, strokes, stroke: mode === 'skeleton' };
+  };
+
   /** returns { adv, strokes:[{pts,closed}] } in cap-height units, or null.
    *  mode: 'outline' | 'hatch' | 'skeleton' (only matters for outline fonts); hatch: step in cap units */
   F.glyph = (font, ch, mode = 'outline', hatch = 0.08, variant = 0) => {
@@ -684,27 +710,17 @@
     const key = mode + '|' + (mode === 'hatch' ? hatch.toFixed(3) : '') + '|' + ch + (variant ? '|' + variant : '');
     const cache = cacheOf(font);
     if (cache.has(key)) return cache.get(key);
-    let res = null;
-    const raw = font.raw(ch, variant); // fonts from handwriting samples keep several variants of a letter
-    if (raw) {
-      const k = 1 / font.cap;
-      if (font.kind === 'stroke') {
-        res = { adv: raw.adv * k, strokes: raw.strokes.map((s) => ({ pts: s.pts.map((p) => [p[0] * k, p[1] * k]), closed: s.closed })), stroke: true };
-        if (raw.j) res.j = raw.j; // ручные точки стыка из редактора почерка (в cap-единицах, не масштабируются)
-      } else {
-        const polys = raw.polys.map((pl) => pl.map((p) => [p[0] * k, p[1] * k]));
-        let strokes;
-        if (mode === 'skeleton') strokes = skeleton(polys);
-        else {
-          strokes = polys.map((pl) => ({ pts: pl, closed: true }));
-          if (mode === 'hatch' && polys.length) {
-            const lines = G.hatch(polys.map((pl) => G.path(pl, { closed: true })), { spacing: Math.max(0.01, hatch), angle: 45, cross: false, zigzag: true });
-            strokes = strokes.concat(lines.map((l) => ({ pts: l.pts, closed: false })));
-          }
-        }
-        res = { adv: raw.adv * k, strokes, stroke: mode === 'skeleton' };
-      }
-    }
+    const res = normalise(font, font.raw(ch, variant), mode, hatch); // handwriting samples can keep variants
+    cache.set(key, res);
+    return res;
+  };
+  /** A glyph selected and positioned by HarfBuzz, including ligatures without a Unicode codepoint. */
+  F.glyphId = (font, gid, mode = 'outline', hatch = 0.08) => {
+    if (!font || font.id === F.BUILTIN || !font.rawGid || !(gid > 0)) return null;
+    const key = mode + '|' + (mode === 'hatch' ? hatch.toFixed(3) : '') + '|#' + gid;
+    const cache = cacheOf(font);
+    if (cache.has(key)) return cache.get(key);
+    const res = normalise(font, font.rawGid(gid), mode, hatch);
     cache.set(key, res);
     return res;
   };

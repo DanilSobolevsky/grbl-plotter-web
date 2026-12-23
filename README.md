@@ -88,7 +88,7 @@ If Web Serial is unavailable from `file://`, run `npm run serve` and open `http:
 
 ```sh
 npm run build   # Build dist/grbl-plotter-web.html from src/*.js
-npm test        # 153 tests: geometry, import, G-code, notes, fonts, streamer and simulator
+npm test        # 154 tests: geometry, import, G-code, notes, fonts, streamer and simulator
 ```
 
 Source map: `geom.js` geometry · `gcode.js` generation/parsing/subroutines · `import-svg.js`, `import-cad.js`, `image.js` import · `font.js`, `qr.js`, `barcode.js`, `gen.js` generators · `grbl.js` transport/streaming · `sim.js` virtual GRBL · `heightmap.js` · `preview.js` canvas · `app.js`, `machine-ui.js` interface.

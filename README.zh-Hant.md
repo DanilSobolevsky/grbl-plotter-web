@@ -42,7 +42,7 @@
 
 ```sh
 npm run build   # 建置單檔網頁版
-npm test        # 153 項自動測試
+npm test        # 154 項自動測試
 cd desktop
 npm ci
 npm run dist    # 在 desktop/release/ 產生 portable EXE
@@ -52,7 +52,7 @@ npm run dist    # 在 desktop/release/ 產生 portable EXE
 
 ## 自動發佈
 
-`.github/workflows/build-windows.yml` 會在推送 `v*` 標籤時執行 153 項測試、建置 Windows EXE，並將其附加到對應的 GitHub Release。也可在 Actions 頁面手動執行 **Build Windows EXE**；此時 EXE 會保存為工作流程構件。
+`.github/workflows/build-windows.yml` 會在推送 `v*` 標籤時執行 154 項測試、建置 Windows EXE，並將其附加到對應的 GitHub Release。也可在 Actions 頁面手動執行 **Build Windows EXE**；此時 EXE 會保存為工作流程構件。
 
 ## 安全與限制
 

@@ -5,7 +5,10 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
-  const fmtTime = (s) => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return (h ? h + ' ч ' : '') + m + ' мин ' + (s % 60) + ' с'; };
+  const fmtTime = (s) => {
+    s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    return GP.i18n.format(h ? '{h} ч {m} мин {s} с' : '{m} мин {s} с', { h, m, s: s % 60 });
+  };
 
   /* ------------------------------------------------------------------ settings */
   const CFG_KEY = 'grblplotter.web.v1';
@@ -727,7 +730,10 @@
     let draw = 0, travel = 0;
     for (let i = 0; i < p.n; i++) { const l = Math.hypot(p.xy[i * 4 + 2] - p.xy[i * 4], p.xy[i * 4 + 3] - p.xy[i * 4 + 1]); if (p.flag[i] & 2) draw += l; else if (p.flag[i] & 1) travel += l; }
     S.stats = { draw, travel, time: p.time, lines: lines.length };
-    $('#gStats').textContent = lines.length ? `${lines.length} строк · рисование ${(draw / 1000).toFixed(2)} м · холостой ${(travel / 1000).toFixed(2)} м · ~${fmtTime(p.time)}` + (b ? ` · ${(b.x1 - b.x0).toFixed(1)}×${(b.y1 - b.y0).toFixed(1)} мм` : '') : '';
+    $('#gStats').textContent = lines.length ? GP.i18n.format('{lines} строк · рисование {draw} м · холостой {travel} м · ~{time}{size}', {
+      lines: lines.length, draw: (draw / 1000).toFixed(2), travel: (travel / 1000).toFixed(2), time: fmtTime(p.time),
+      size: b ? GP.i18n.format(' · {width}×{height} мм', { width: (b.x1 - b.x0).toFixed(1), height: (b.y1 - b.y0).toFixed(1) }) : '',
+    }) : '';
     $('#hTag').textContent = S.manual ? 'G‑код задан вручную' : '';
     $('#hTag').style.display = S.manual ? '' : 'none';
     checkWarnings();

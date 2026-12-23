@@ -909,10 +909,19 @@ $\\vec{AB}$  $\\bar{x}$  \\alpha \\pi \\le \\ge \\ne \\approx \\to \\infty \\cdo
   function issues() {
     const l = layer(), i = l && l.info, text = ta.value, out = [];
     if (!i) return out;
-    if (l._lostFont) out.push({ lvl: 'warn', msg: `Шрифт «${l._lostFont}» не загружен – пока пишется встроенным. Загрузите его во вкладке «Конспект».` });
-    if (l._sheetMissing) out.push({ lvl: 'warn', msg: `Не замерена ${l._sheetMissing} тетради – текст на свободном листе. Замерьте лист (вкладка «Конспект» → «Где писать»).` });
-    for (const ch of i.missing) { let c = 0, at = -1; for (let k = text.indexOf(ch); k >= 0; k = text.indexOf(ch, k + 1)) { if (at < 0) at = k; c++; } out.push({ lvl: 'err', msg: `Нет в шрифте символа «${ch}»${c > 1 ? ` (${c} раз)` : ''} – он не будет написан. Выберите другой шрифт или замените символ.`, at, len: ch.length }); }
-    if (i.fallback.length) { const at = Math.min(...i.fallback.map((ch) => text.indexOf(ch)).filter((x) => x >= 0)); out.push({ lvl: 'info', msg: `В выбранном почерке нет: ${i.fallback.join(' ')} – взяты из встроенного шрифта.`, at: isFinite(at) ? at : undefined, len: 1 }); }
+    const format = (text, values) => GP.i18n.format(text, values);
+    if (l._lostFont) out.push({ lvl: 'warn', msg: format('Шрифт «{name}» не загружен – пока пишется встроенным. Загрузите его во вкладке «Конспект».', { name: l._lostFont }) });
+    if (l._sheetMissing) {
+      const side = l._sheetMissing.split(' и ').map((s) => GP.i18n.translate(s)).join(' ' + GP.i18n.translate('и') + ' ');
+      out.push({ lvl: 'warn', msg: format('Не замерена {side} тетради – текст на свободном листе. Замерьте лист (вкладка «Конспект» → «Где писать»).', { side }) });
+    }
+    for (const ch of i.missing) {
+      let c = 0, at = -1;
+      for (let k = text.indexOf(ch); k >= 0; k = text.indexOf(ch, k + 1)) { if (at < 0) at = k; c++; }
+      const times = c > 1 ? format(' ({count} раз)', { count: c }) : '';
+      out.push({ lvl: 'err', msg: format('Нет в шрифте символа «{char}»{times} – он не будет написан. Выберите другой шрифт или замените символ.', { char: ch, times }), at, len: ch.length });
+    }
+    if (i.fallback.length) { const at = Math.min(...i.fallback.map((ch) => text.indexOf(ch)).filter((x) => x >= 0)); out.push({ lvl: 'info', msg: format('В выбранном почерке нет: {chars} – взяты из встроенного шрифта.', { chars: i.fallback.join(' ') }), at: isFinite(at) ? at : undefined, len: 1 }); }
     for (const e of i.mathErrs || []) out.push({ lvl: 'err', msg: 'Формула: ' + e.msg, at: e.at, len: 1 });
     for (const f of i.badFigs || []) out.push({ lvl: 'err', msg: `Нет рисунка «${f.id}» – нарисуйте его (двойной щелчок по строке не нужен: кнопка ниже) или удалите строку.`, at: f.at, len: 0, fig: f.id });
     for (const e of lineErrs) out.push(e);
@@ -992,9 +1001,14 @@ $\\vec{AB}$  $\\bar{x}$  \\alpha \\pi \\le \\ge \\ne \\approx \\to \\infty \\cdo
     const leaves = spread ? Math.ceil(i.nPages / 2) : i.nPages;
     const pos = ta.selectionStart, ln = ta.value.slice(0, pos).split('\n').length;
     const fits = i.nPages <= pagesInBook;
-    $('#nxStatus').innerHTML = `<span>Страниц: <b>${i.nPages}</b>${spread ? ` (разворотов: ${Math.ceil(i.nPages / 2)})` : ''}</span><span>Слов: <b>${i.wordCount}</b></span><span>Строк на странице: <b>${i.rowsPerPage}</b></span>
-      <span class="${fits ? '' : 'bad'}">Тетрадь <select id="nxBook" style="height:22px;width:auto">${BOOKS.map((b) => `<option value="${b}"${b === book ? ' selected' : ''}>${b} л.</option>`).join('')}</select> ${fits ? `– займёт ${Math.round((leaves / (spread ? book : pagesInBook)) * 100)}%` : `– не поместится: нужно ${i.nPages} стр., в тетради ${pagesInBook}`}</span>
-      <span style="flex:1"></span>${GP.cost ? `<button class="sm ghost" id="nxCost" data-i="coin" title="Калькулятор: бумага, чернила, электричество, износ, время">${esc(GP.cost.short())}</button>` : ''}<span>строка ${ln}</span>`;
+    const format = (text, values) => GP.i18n.format(text, values);
+    const pages = format('Страниц: <b>{pages}</b>', { pages: i.nPages }) + (spread ? format(' (разворотов: {pages})', { pages: Math.ceil(i.nPages / 2) }) : '');
+    const capacity = fits
+      ? format('– займёт {percent}%', { percent: Math.round((leaves / (spread ? book : pagesInBook)) * 100) })
+      : format('– не поместится: нужно {pages} стр., в тетради {capacity}', { pages: i.nPages, capacity: pagesInBook });
+    $('#nxStatus').innerHTML = `<span>${pages}</span><span>${format('Слов: <b>{words}</b>', { words: i.wordCount })}</span><span>${format('Строк на странице: <b>{rows}</b>', { rows: i.rowsPerPage })}</span>
+      <span class="${fits ? '' : 'bad'}">${esc(GP.i18n.translate('Тетрадь'))} <select id="nxBook" style="height:22px;width:auto">${BOOKS.map((b) => `<option value="${b}"${b === book ? ' selected' : ''}>${esc(format('{book} л.', { book: b }))}</option>`).join('')}</select> ${capacity}</span>
+      <span style="flex:1"></span>${GP.cost ? `<button class="sm ghost" id="nxCost" data-i="coin" title="Калькулятор: бумага, чернила, электричество, износ, время">${esc(GP.cost.short())}</button>` : ''}<span>${esc(format('строка {line}', { line: ln }))}</span>`;
     const cb = document.getElementById('nxCost'); if (cb) cb.onclick = () => GP.cost.open();
     $('#nxBook').onchange = (e) => { S.cfg.notesBook = +e.target.value; A.saveCfg(); status(); };
   }

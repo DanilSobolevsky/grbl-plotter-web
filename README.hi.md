@@ -42,7 +42,7 @@
 
 ```sh
 npm run build   # एकल-फ़ाइल वेब संस्करण बनाएँ
-npm test        # 153 स्वचालित परीक्षण
+npm test        # 154 स्वचालित परीक्षण
 cd desktop
 npm ci
 npm run dist    # desktop/release/ में portable EXE बनाएँ
@@ -52,7 +52,7 @@ npm run dist    # desktop/release/ में portable EXE बनाएँ
 
 ## स्वचालित रिलीज़
 
-`.github/workflows/build-windows.yml` `v*` टैग पुश होने पर 153 परीक्षण चलाता है, Windows EXE बनाता है और संबंधित GitHub Release में जोड़ता है। Actions पृष्ठ से **Build Windows EXE** को मैन्युअली भी चलाया जा सकता है; तब EXE workflow artifact के रूप में मिलता है।
+`.github/workflows/build-windows.yml` `v*` टैग पुश होने पर 154 परीक्षण चलाता है, Windows EXE बनाता है और संबंधित GitHub Release में जोड़ता है। Actions पृष्ठ से **Build Windows EXE** को मैन्युअली भी चलाया जा सकता है; तब EXE workflow artifact के रूप में मिलता है।
 
 ## सुरक्षा और सीमाएँ
 

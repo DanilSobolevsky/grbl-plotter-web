@@ -42,7 +42,7 @@
 
 ```sh
 npm run build   # بناء نسخة الويب في ملف واحد
-npm test        # 153 اختبارًا آليًا
+npm test        # 154 اختبارًا آليًا
 cd desktop
 npm ci
 npm run dist    # إنشاء EXE محمول في desktop/release/
@@ -52,7 +52,7 @@ npm run dist    # إنشاء EXE محمول في desktop/release/
 
 ## النشر التلقائي
 
-عند دفع وسم يطابق `v*`، يشغّل `.github/workflows/build-windows.yml` الاختبارات الـ153، ويبني EXE لنظام Windows، ويرفقه بإصدار GitHub المقابل. يمكن أيضًا تشغيل **Build Windows EXE** يدويًا من صفحة Actions؛ وفي هذه الحالة يُحفظ الملف كمخرج workflow.
+عند دفع وسم يطابق `v*`، يشغّل `.github/workflows/build-windows.yml` الاختبارات الـ154، ويبني EXE لنظام Windows، ويرفقه بإصدار GitHub المقابل. يمكن أيضًا تشغيل **Build Windows EXE** يدويًا من صفحة Actions؛ وفي هذه الحالة يُحفظ الملف كمخرج workflow.
 
 ## السلامة والقيود
 

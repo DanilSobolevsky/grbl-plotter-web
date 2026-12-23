@@ -116,11 +116,12 @@
   function fontKind(l) { const f = l.notes.font === FN.BUILTIN ? null : FN.get(l.notes.font); return f ? f.kind : 'stroke'; }
   function updateNotesLayer(l) {
     const nt = l.notes;
-    const fnt = nt.font === FN.BUILTIN ? null : FN.get(nt.font);
-    if (nt.font !== FN.BUILTIN && !fnt) { l._lostFont = nt.fontName || nt.font; } else l._lostFont = null;
+    const fnt = nt.font === FN.BUILTIN ? null : FN.get(nt.font), usable = fnt && !fnt.unloaded;
+    // A language placeholder is expected while its offline binary loads; it is not a lost user font.
+    if (nt.font !== FN.BUILTIN && !fnt) l._lostFont = nt.fontName || nt.font; else l._lostFont = null;
     nt._fk = fnt ? fnt.kind : 'stroke';
     if (nt.font !== FN.BUILTIN) nt.fontName = fnt ? fnt.name : nt.fontName;
-    const effective = Object.assign({}, nt, fnt || nt.font === FN.BUILTIN ? {} : { font: FN.BUILTIN });
+    const effective = Object.assign({}, nt, usable || nt.font === FN.BUILTIN ? {} : { font: FN.BUILTIN });
     const onSheet = GP.sheetPrepare ? GP.sheetPrepare(l, effective) : false;
     if (GP.notesRows) GP.notesRows(l, effective);
     const r = N.pathsFor(effective);
@@ -215,6 +216,11 @@
       const rows = await idb('readonly', (st) => st.getAll());
       for (const r of rows || []) { try { FN.add(r.id, await FN.parse(r.data.slice(0), r.file)); } catch (e) { console.warn('font', r.id, e); } }
     } catch (e) { /* no storage – fine */ }
+    const ids = new Set(S.layers.filter((x) => x.kind === 'notes').map((x) => x.notes.font));
+    if (S.cfg.notesTpl && S.cfg.notesTpl.font) ids.add(S.cfg.notesTpl.font);
+    await Promise.all([...ids].filter((id) => GP.languageFonts && GP.languageFonts.is(id)).map(async (id) => {
+      try { await GP.languageFonts.load(id); } catch (e) { console.warn('language font', id, e); }
+    }));
     for (const x of S.layers) if (x.kind === 'notes') updateNotesLayer(x);
     A.renderLayers(); GP.regen(); refreshPane();
   }
@@ -223,8 +229,9 @@
   const drawSample = debounce(() => {
     const cv = $('#nSample'), l = selNotes(); if (!cv || !l) return;
     const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
-    const nt = l.notes, fnt = nt.font === FN.BUILTIN ? null : FN.get(nt.font);
-    const cfg = { ...N.defaults(), font: fnt || nt.font === FN.BUILTIN ? nt.font : FN.BUILTIN, mode: nt.mode, penW: nt.penW, size: 4.2, lineStep: 9, ml: 2, mr: 2, mt: 2.5, mb: 1, paper: 'custom', pw: 100, ph: 20, text: 'Съешь ещё этих мягких булок, Abc 123', rule: 'none', slant: nt.slant, letterSp: nt.letterSp, wordSp: nt.wordSp, latinSep: nt.latinSep, latinSp: nt.latinSp, h1: 1, jitter: nt.jitter, baseJitter: nt.baseJitter, rotJitter: nt.rotJitter, seed: nt.seed, human: nt.human, connect: nt.connect, connectCyr: nt.connectCyr, connectLat: nt.connectLat };
+    const nt = l.notes, fnt = nt.font === FN.BUILTIN ? null : FN.get(nt.font), usable = fnt && !fnt.unloaded;
+    const sample = GP.languageFonts ? GP.languageFonts.sample(nt.font) : 'Съешь ещё этих мягких булок, Abc 123';
+    const cfg = { ...N.defaults(), font: usable || nt.font === FN.BUILTIN ? nt.font : FN.BUILTIN, mode: nt.mode, penW: nt.penW, size: 4.2, lineStep: 9, ml: 2, mr: 2, mt: 2.5, mb: 1, paper: 'custom', pw: 100, ph: 20, text: sample, rule: 'none', slant: nt.slant, letterSp: nt.letterSp, wordSp: nt.wordSp, latinSep: nt.latinSep, latinSp: nt.latinSp, h1: 1, jitter: nt.jitter, baseJitter: nt.baseJitter, rotJitter: nt.rotJitter, seed: nt.seed, human: nt.human, connect: nt.connect, connectCyr: nt.connectCyr, connectLat: nt.connectLat };
     let r; try { r = N.layout(cfg); } catch (e) { return; }
     const k = cv.width / 100, h = cv.height;
     ctx.strokeStyle = '#111'; ctx.lineWidth = 1.1; ctx.lineCap = ctx.lineJoin = 'round';
@@ -243,16 +250,21 @@
     syncInputs($('#paneNotes'));
     const i = l.info;
     if (i) {
-      $('#nStat').textContent = `Страниц: ${i.nPages} · строк: ${i.lineCount} · слов: ${i.wordCount} · строк на странице: ${i.rowsPerPage} · лист ${i.PW}×${i.PH} мм`;
+      const format = (text, values) => GP.i18n.format(text, values);
+      $('#nStat').textContent = format('Страниц: {pages} · строк: {lines} · слов: {words} · строк на странице: {rows} · лист {width}×{height} мм', {
+        pages: i.nPages, lines: i.lineCount, words: i.wordCount, rows: i.rowsPerPage, width: i.PW, height: i.PH,
+      });
       const w = [];
-      if (l._lostFont) w.push(`Шрифт «${l._lostFont}» не загружен – временно используется встроенный. Загрузите его снова.`);
-      if (i.missing.length) w.push(`Нет в шрифте (пропущены): ${i.missing.join(' ')}`);
-      if (i.fallback.length) w.push(`Нет в выбранном шрифте, взяты из встроенного: ${i.fallback.join(' ')}`);
+      if (l._lostFont) w.push(format('Шрифт «{name}» не загружен – временно используется встроенный. Загрузите его снова.', { name: l._lostFont }));
+      if (i.missing.length) w.push(format('Нет в шрифте (пропущены): {chars}', { chars: i.missing.join(' ') }));
+      if (i.fallback.length) w.push(format('Нет в выбранном шрифте, взяты из встроенного: {chars}', { chars: i.fallback.join(' ') }));
       const v = S.cfg.view;
-      if (i.PW > v.workW + 0.01 || i.PH > v.workH + 0.01) w.push(`Лист ${i.PW}×${i.PH} больше рабочего поля ${v.workW}×${v.workH} мм – часть будет обрезана. Нажмите «Лист = рабочее поле».`);
+      if (i.PW > v.workW + 0.01 || i.PH > v.workH + 0.01) w.push(format('Лист {width}×{height} больше рабочего поля {workWidth}×{workHeight} мм – часть будет обрезана. Нажмите «Лист = рабочее поле».', {
+        width: i.PW, height: i.PH, workWidth: v.workW, workHeight: v.workH,
+      }));
       $('#nWarn').innerHTML = w.map((t) => `<div class="warn">${esc(t)}</div>`).join('');
       const sel = +l.notes.page || 0;
-      $('#nPageLbl').textContent = sel ? `стр. ${sel} из ${i.nPages}` : `все (${i.nPages})`;
+      $('#nPageLbl').textContent = sel ? format('стр. {page} из {pages}', { page: sel, pages: i.nPages }) : format('все ({pages})', { pages: i.nPages });
       $('#nPrev').disabled = $('#nNext').disabled = i.nPages < 2 && !sel;
     }
     { const hv = $('#nHumanV'); if (hv) hv.textContent = Math.round((+l.notes.human || 0) * 100) + '%'; }
@@ -263,12 +275,28 @@
   const apply = debounce(() => { const l = selNotes(); if (!l) return; updateNotesLayer(l); A.renderLayers(); GP.regen(); refreshPane(); }, 200);
   GP.notesUI = {
     relayoutAll: () => { for (const x of S.layers) if (x.kind === 'notes') updateNotesLayer(x); A.renderLayers(); GP.regen(); refreshPane(); },
-    changed(key) {
+    async changed(key) {
       const l = selNotes(); if (!l) return;
       const nt = l.notes;
       if (key === 'note:lineStep') nt.lineEvery = 0; // an own step typed in by hand
       if (key === 'note:paper' && nt.paper !== 'custom') { const [w, h] = N.PAPERS[nt.paper] || [nt.pw, nt.ph]; nt.pw = w; nt.ph = h; }
-      if (key === 'note:font') { const f = FN.get(nt.font); nt.fontName = f ? f.name : nt.fontName; if (f && f.kind === 'outline' && nt.mode === 'outline') nt.mode = 'skeleton'; }
+      if (key === 'note:font') {
+        const id = nt.font, f = FN.get(id);
+        nt.fontName = f ? f.name : nt.fontName;
+        if (f && f.kind === 'outline' && nt.mode === 'outline') nt.mode = 'skeleton';
+        if (GP.languageFonts && GP.languageFonts.is(id)) {
+          try {
+            const loaded = await GP.languageFonts.load(id);
+            if (nt.font === id) nt.fontName = loaded.name;
+            for (const x of S.layers) if (x.kind === 'notes') updateNotesLayer(x);
+            A.renderLayers(); GP.regen(); refreshPane();
+          } catch (e) {
+            toast(GP.i18n.format('Не удалось загрузить шрифт «{name}»: {error}', { name: nt.fontName || id, error: e.message }), true);
+            apply();
+          }
+          return;
+        }
+      }
       apply();
     },
     selNotes, createNotes, updateNotesLayer, refresh: refreshPane,

@@ -42,7 +42,7 @@
 
 ```sh
 npm run build   # একক-ফাইল ওয়েব সংস্করণ তৈরি করুন
-npm test        # 153টি স্বয়ংক্রিয় পরীক্ষা
+npm test        # 154টি স্বয়ংক্রিয় পরীক্ষা
 cd desktop
 npm ci
 npm run dist    # desktop/release/-এ portable EXE তৈরি করুন
@@ -52,7 +52,7 @@ npm run dist    # desktop/release/-এ portable EXE তৈরি করুন
 
 ## স্বয়ংক্রিয় রিলিজ
 
-`v*` ট্যাগ push করলে `.github/workflows/build-windows.yml` 153টি পরীক্ষা চালায়, Windows EXE তৈরি করে এবং সংশ্লিষ্ট GitHub Release-এ যুক্ত করে। Actions পৃষ্ঠা থেকে **Build Windows EXE** ম্যানুয়ালি চালানোও যায়; তখন EXE workflow artifact হিসেবে সংরক্ষিত হয়।
+`v*` ট্যাগ push করলে `.github/workflows/build-windows.yml` 154টি পরীক্ষা চালায়, Windows EXE তৈরি করে এবং সংশ্লিষ্ট GitHub Release-এ যুক্ত করে। Actions পৃষ্ঠা থেকে **Build Windows EXE** ম্যানুয়ালি চালানোও যায়; তখন EXE workflow artifact হিসেবে সংরক্ষিত হয়।
 
 ## নিরাপত্তা ও সীমাবদ্ধতা
 

@@ -114,3 +114,14 @@ The lowercase letters of «Каллиграфия» (hand:kalli) are original si
 
 
 Interface font: Golos Text – Copyright 2022 The Golos Project Authors (https://github.com/googlefonts/golos-text), SIL OFL 1.1 (assets/GolosText-OFL.txt). Embedded as a subset (Latin, Cyrillic, punctuation).
+
+Built-in language fonts (unmodified Noto fonts from https://github.com/google/fonts), SIL OFL 1.1:
+  Noto Sans (assets/fonts/NotoSans.ttf) — Latin and Cyrillic; assets/fonts/OFL-notosans.txt.
+  Noto Sans SC / TC — Simplified / Traditional Chinese; assets/fonts/OFL-notosanssc.txt and OFL-notosanstc.txt.
+  Noto Sans Devanagari — Hindi; assets/fonts/OFL-notosansdevanagari.txt.
+  Noto Sans Bengali — Bengali; assets/fonts/OFL-notosansbengali.txt.
+  Noto Sans Arabic — Arabic; assets/fonts/OFL-notosansarabic.txt.
+The corresponding copyright notices and complete license texts are distributed beside each font.
+
+Text shaping: HarfBuzz.js 0.4.15 (https://github.com/harfbuzz/harfbuzzjs), MIT license.
+The license is included as assets/harfbuzz/LICENSE. HarfBuzz WASM and JavaScript are bundled unmodified.

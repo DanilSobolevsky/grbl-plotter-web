@@ -42,7 +42,7 @@ Jika Web Serial tidak tersedia melalui `file://`, jalankan `npm run serve`, lalu
 
 ```sh
 npm run build   # Build versi web satu file
-npm test        # 153 pengujian otomatis
+npm test        # 154 pengujian otomatis
 cd desktop
 npm ci
 npm run dist    # Membuat EXE portabel di desktop/release/
@@ -52,7 +52,7 @@ Saat pengembangan, jalankan `desktop/start-windows.bat`: skrip membangun ulang k
 
 ## Rilis otomatis
 
-Saat tag `v*` dikirim, `.github/workflows/build-windows.yml` menjalankan 153 pengujian, membangun EXE Windows, dan melampirkannya ke GitHub Release terkait. **Build Windows EXE** juga dapat dijalankan manual dari halaman Actions; dalam hal ini EXE disimpan sebagai artefak workflow.
+Saat tag `v*` dikirim, `.github/workflows/build-windows.yml` menjalankan 154 pengujian, membangun EXE Windows, dan melampirkannya ke GitHub Release terkait. **Build Windows EXE** juga dapat dijalankan manual dari halaman Actions; dalam hal ini EXE disimpan sebagai artefak workflow.
 
 ## Keamanan dan batasan
 

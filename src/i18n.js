@@ -195,6 +195,8 @@
     translate(text, lang = I.language || 'ru') {
       const source = String(text);
       if (lang === 'ru' || !maps[lang]) return source;
+      const exact = maps[lang].get(source);
+      if (exact !== undefined) return exact;
       const out = maps[lang].get(clean(source));
       if (out === undefined) return source;
       return source.replace(/^(\s*)[\s\S]*?(\s*)$/, (m, a, b) => a + out + b);

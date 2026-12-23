@@ -2,7 +2,7 @@
 /* Dependency-free test runner:  node test/run.js */
 const assert = require('assert');
 const path = require('path');
-for (const f of ['i18n', 'i18n-extra', 'i18n-dynamic', 'i18n-wizard', 'i18n-phone', 'geom', 'strokes', 'gcode', 'import-svg', 'import-cad', 'image', 'font', 'fonts', 'hand-data', 'hand', 'qr', 'barcode', 'math', 'notes', 'gen', 'plot', 'photoplot', 'cir', 'docx', 'pdf', 'limits', 'sim', 'heightmap', 'grbl', 'pen-find', 'crm', 'myfont']) require(path.join(__dirname, '..', 'src', f + '.js'));
+for (const f of ['i18n', 'i18n-extra', 'i18n-dynamic', 'i18n-notes', 'i18n-wizard', 'i18n-phone', 'geom', 'strokes', 'gcode', 'import-svg', 'import-cad', 'image', 'font', 'fonts', 'language-fonts', 'hand-data', 'hand', 'qr', 'barcode', 'math', 'notes', 'gen', 'plot', 'photoplot', 'cir', 'docx', 'pdf', 'limits', 'sim', 'heightmap', 'grbl', 'pen-find', 'crm', 'myfont']) require(path.join(__dirname, '..', 'src', f + '.js'));
 const G = GP.geom, C = GP.gcode;
 const near = (a, b, eps = 1e-6, msg) => assert.ok(Math.abs(a - b) <= eps, (msg || '') + ` expected ${b}, got ${a}`);
 const tests = [];
@@ -35,6 +35,7 @@ test('i18n: 11 языков, корректные переводы, исходн
   }
   assert.strictEqual(GP.i18n.translate('Открыть', 'ru'), 'Открыть');
   assert.strictEqual(GP.i18n.translate('  Открыть\n', 'en'), '  Open\n');
+  assert.strictEqual(GP.i18n.format(' · {width}×{height} мм', { width: '75.7', height: '4.8' }, 'en'), ' · 75.7×4.8 mm');
   assert.strictEqual(GP.i18n.translate('Пользовательский текст', 'en'), 'Пользовательский текст');
   for (const code of codes) {
     if (code !== 'ru') assert.ok(GP.i18n.translate('Открыть', code), 'непустой перевод: ' + code);
@@ -57,6 +58,42 @@ test('i18n: динамические окна, параметры GRBL и под
     'Last known position: X 1 Y 2 Z 3 (today)',
   );
   assert.strictEqual(GP.i18n.format('Цена', {}, 'en'), 'Price');
+});
+
+test('language fonts: 11 языков, настоящие Noto-глифы и HarfBuzz shaping без пропущенных символов', async () => {
+  const fs = require('fs');
+  const expected = ['en', 'ru', 'zh', 'zh-Hans', 'hi', 'es', 'ar', 'fr', 'bn', 'pt', 'id'].map((x) => 'lang:' + x);
+  const listed = GP.fonts.list().map((f) => f.id);
+  for (const id of expected) assert.ok(listed.includes(id), 'шрифт виден в списке: ' + id);
+  const cases = [
+    ['lang:en', 'NotoSans.ttf', 'English Русский Français Español Português Bahasa'],
+    ['lang:zh', 'NotoSansTC.ttf', '繁體中文：繪圖機正在紙上書寫。123'],
+    ['lang:zh-Hans', 'NotoSansSC.ttf', '简体中文：绘图仪正在纸上书写。123'],
+    ['lang:hi', 'NotoSansDevanagari.ttf', 'हिन्दी: प्लॉटर कागज़ पर लिख रहा है। 123'],
+    ['lang:ar', 'NotoSansArabic.ttf', 'العربية: الراسمة تكتب على الورق. 123'],
+    ['lang:bn', 'NotoSansBengali.ttf', 'বাংলা: প্লটার কাগজে লিখছে। 123'],
+  ];
+  for (const [id, file, text] of cases) {
+    const buffer = fs.readFileSync(path.join(__dirname, '..', 'assets', 'fonts', file));
+    const font = await GP.languageFonts.loadBuffer(id, buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength));
+    assert.ok(font.numGlyphs > 500 && typeof font._shape === 'function', id + ': font and shaping loaded');
+    const r = GP.notes.layout({ text, font: id, mode: 'outline', human: 0, paper: 'A5' });
+    assert.deepStrictEqual(r.missing, [], id + ': missing characters');
+    assert.ok(r.pages[0].paths.length > 10, id + ': visible glyph paths');
+    assert.ok(r.pages[0].paths.every((p) => p.pts.every((q) => Number.isFinite(q[0]) && Number.isFinite(q[1]))), id + ': finite coordinates');
+  }
+  const ar = GP.fonts.get('lang:ar'), word = 'سلام';
+  const shaped = ar._shape(word), simple = [...word].map((ch) => ar.gid(ch));
+  assert.notDeepStrictEqual(shaped.map((q) => q.g), simple, 'Arabic uses contextual glyph IDs, not isolated cmap glyphs');
+  const arLayout = GP.notes.layout({ text: word, font: 'lang:ar', mode: 'outline', human: 0 });
+  assert.deepStrictEqual(arLayout.pages[0].marks.map((m) => m.si), [0, 1, 2, 3], 'RTL glyphs are reversed into left-to-right page order');
+  const arDigits = GP.notes.layout({ text: '123', font: 'lang:ar', mode: 'outline', human: 0 });
+  assert.deepStrictEqual(arDigits.pages[0].marks.map((m) => m.si), [0, 1, 2], 'standalone Arabic-font digits remain 123, not 321');
+  const hi = GP.fonts.get('lang:hi');
+  assert.ok(hi._shape('हिन्दी').length < [...'हिन्दी'].length, 'Devanagari combines characters into shaped clusters');
+  const arrows = GP.notes.layout({ text: '↑ ← ↓ →', font: 'lang:en', mode: 'outline', human: 0 });
+  assert.deepStrictEqual(arrows.missing, [], 'arrows use built-in fallback when necessary');
+  assert.ok(arrows.pages[0].paths.length >= 4, 'all arrows are drawn');
 });
 
 test('i18n: телефон переводится на все языки, словарь доступен через защищённый API', async () => {

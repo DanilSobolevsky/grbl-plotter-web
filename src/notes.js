@@ -179,21 +179,65 @@
       gcache.set(ch, g || null);
       return g || null;
     };
+    // HarfBuzz selects contextual glyphs and ligatures. A missing glyph still uses the normal built-in fallback.
+    const glyphFor = (tok) => {
+      if (tok.gid === undefined) return glyph(tok.ch);
+      let g = tok.gid > 0 ? GP.fonts.glyphId(font, tok.gid, c.mode, hatchStep) : null;
+      if (!g) { g = GP.fonts.glyph(null, tok.ch); if (g) fallback.add(tok.ch); }
+      if (!g && tok.ch.trim()) missing.add(tok.ch);
+      return g || null;
+    };
     const isLetter = (ch) => /\p{L}/u.test(ch);
     const isLatin = (ch) => /\p{Script=Latin}/u.test(ch); // латиница по правилам русской прописи пишется отрывно
     const isPunct = (ch) => /\p{P}/u.test(ch); // вся пунктуация идёт по латинскому интервалу
     const ls = +c.letterSp || 0;
     const lsLat = c.latinSep ? +c.latinSp || 0 : ls; // свой межбуквенный интервал для латиницы и пунктуации
     const spOf = (ch) => (isLatin(ch) || isPunct(ch) ? lsLat : ls);
+    const tailSpace = (tok) => (tok.shaped && !tok.shapeTail ? 0 : spOf(tok.ch));
     const spaceAdv = (() => { const g = glyph(' '); return (g ? g.adv : 0.5) * (+c.wordSp || 1); })();
     const mathErrs = [];
     const mathOf = (tok) => tok._mb || (tok._mb = GP.math.layout(tok.math, (ch) => { const g = glyph(ch); return g ? g.adv : null; }));
+
+    // Shape each same-style, non-space run once. Slices made by wrap() retain the shaped tokens.
+    const prepare = (toks) => {
+      if (!font || typeof font._shape !== 'function' || !toks.length) return toks;
+      if (toks._hbCache && toks._hbCache.font === font) return toks._hbCache.result;
+      const out = [];
+      const remember = (result) => {
+        Object.defineProperty(toks, '_hbCache', { value: { font, result }, configurable: true, writable: true });
+        return result;
+      };
+      const sameStyle = (a, b) => ['b', 'u', 's', 'x', 'sub', 'sup'].every((k) => !!a[k] === !!b[k]);
+      const eligible = (t) => !t.shaped && t.ch !== ' ' && !t.math && !t.hyph;
+      const shapeRun = (a, b) => {
+        const run = toks.slice(a, b);
+        let shaped;
+        try { shaped = font._shape(run.map((t) => t.ch).join('')); } catch (e) { out.push(...run); return; }
+        const text = run.map((t) => t.ch).join('');
+        if (font.direction === 'rtl' && /\p{Script=Arabic}/u.test(text)) shaped = shaped.slice().reverse(); // Arabic words: visual RTL → page left → right; pure numbers stay LTR
+        out.push(...shaped.map((q, i) => {
+          const src = run[Math.max(0, Math.min(run.length - 1, q.cl))];
+          return { ...src, gid: q.g, shaped: true, shapeAdv: q.ax / font.cap, shapeDx: q.dx / font.cap, shapeDy: q.dy / font.cap, shapeTail: i === shaped.length - 1 };
+        }));
+      };
+      let start = -1;
+      for (let i = 0; i <= toks.length; i++) {
+        const t = toks[i], ok = i < toks.length && eligible(t) && (start < 0 || sameStyle(toks[start], t));
+        if (ok) { if (start < 0) start = i; continue; }
+        if (start >= 0) { shapeRun(start, i); start = -1; }
+        if (i < toks.length) {
+          if (eligible(t)) start = i;
+          else out.push(t);
+        }
+      }
+      return remember(out);
+    };
     const adv = (tok, sc) => {
       if (tok.ch === ' ') return spaceAdv * cap * sc + ls;
       if (tok.math) return mathOf(tok).w * cap * sc + ls;
       if (tok.hyph) return 0.62 * cap * sc + ls; // our own, clearly visible hyphen at a line break
-      const g = glyph(tok.ch);
-      return (g ? g.adv : 0.6) * cap * sc * (tok.sub || tok.sup ? 0.65 : 1) + spOf(tok.ch);
+      const g = glyphFor(tok), units = tok.shaped && tok.gid > 0 ? tok.shapeAdv : g ? g.adv : 0.6;
+      return units * cap * sc * (tok.sub || tok.sup ? 0.65 : 1) + tailSpace(tok);
     };
     const tan = Math.tan(((+c.slant || 0) * Math.PI) / 180);
     const vars = { date: new Date().toLocaleDateString('ru-RU'), page: '', pages: '' };
@@ -380,17 +424,18 @@
       C.push(j); word.push(j);
     };
     let word = [], prevLetter = null, prevLatin = false;
-    const g0ok = (t) => connectOn && isLetter(t.ch) && !t.sub && !t.sup;
+    const g0ok = (t) => connectOn && !t.shaped && isLetter(t.ch) && !t.sub && !t.sup;
     const flushWord = () => { for (const s of word) if (!s.dead) add(s.pts, s.dir ? { closed: s.closed, dir: true } : { closed: s.closed }); word = []; prevLetter = null; prevLatin = false; };
     /** one line of tokens at baseline `base`; returns {x0, x1} */
     const drawTokens = (toks, x0, base, sc, lineId, extraSp = 0, o = {}) => {
+      toks = prepare(toks);
       let x = x0, cur = null, lastSp = ls; // интервал после последнего токена (у латиницы свой)
       const runs = [];
       const ph1 = hash(c.seed, lineId, 7, 1) * 6.28, ph2 = hash(c.seed, lineId, 7, 2) * 6.28;
       const rnd = (i, k) => hash(c.seed, lineId, i, k) * 2 - 1, slope = hash(c.seed, lineId, 7, 3) * 2 - 1;
       toks.forEach((t, i) => {
         const w = adv(t, sc) + (t.ch === ' ' ? extraSp : 0);
-        lastSp = spOf(t.ch);
+        lastSp = tailSpace(t);
         const style = (t.u ? 1 : 0) | (t.s ? 2 : 0) | (t.x ? 4 : 0);
         if (style) { if (cur && cur.style === style) cur.x1 = x + w - lastSp; else { cur = { style, x0: x, x1: x + w - lastSp }; runs.push(cur); } } else cur = null;
         if (t.si !== undefined && lineNo > startLine) page.marks.push({ x, w, b: base, h: cap * sc, si: t.si, n: t.math ? t.math.length + 2 : 1 });
@@ -407,17 +452,17 @@
         }
         if (t.hyph) { flushWord(); const cs = cap * sc, y = base + 0.42 * cs; add([[x + 0.2 * cs, y], [x + 0.56 * cs, y + 0.02 * cs]].map((q) => wobble(q[0], q[1]))); x += w; return; }
         if (t.ch !== ' ') {
-          const nv = font && font.variants ? font.variants(t.ch) : 1; // own handwriting: one of the written samples of the letter
-          const g = nv > 1 ? GP.fonts.glyph(font, t.ch, c.mode, hatchStep, Math.floor(hash(c.seed, lineId, i, 11) * nv) % nv) || glyph(t.ch) : glyph(t.ch);
+          const nv = !t.shaped && font && font.variants ? font.variants(t.ch) : 1; // own handwriting: one of the written samples of the letter
+          const g = t.shaped ? glyphFor(t) : nv > 1 ? GP.fonts.glyph(font, t.ch, c.mode, hatchStep, Math.floor(hash(c.seed, lineId, i, 11) * nv) % nv) || glyph(t.ch) : glyph(t.ch);
           if (g) {
             const cs = cap * sc; // natural variation of every letter (size, height, position, turn, slant) + a drifting, slightly sloped line
             const k = cs * (t.sub || t.sup ? 0.65 : 1) * (1 + ((+c.sizeJitter || 0) / 100 + 0.06 * H) * rnd(i, 3));
             const wob = ((+c.drift || 0) + 0.16 * cs * H) * (0.5 * Math.sin((x - c.ml) * 0.11 + ph1) + 0.5 * Math.sin((x - c.ml) * 0.037 + ph2)) + 0.004 * H * slope * (x - x0);
-            const sh = (t.sup ? 0.55 * cs : t.sub ? -0.2 * cs : 0) + ((+c.baseJitter || 0) + 0.05 * cs * H) * rnd(i, 2) + wob;
-            const dx = ((+c.jitter || 0) + 0.035 * cs * H) * rnd(i, 1), rot = ((((+c.rotJitter || 0) + 2.5 * H) * rnd(i, 4)) * Math.PI) / 180;
+            const sh = (t.sup ? 0.55 * cs : t.sub ? -0.2 * cs : 0) + ((+c.baseJitter || 0) + 0.05 * cs * H) * rnd(i, 2) + wob + (t.shapeDy || 0) * cs;
+            const dx = ((+c.jitter || 0) + 0.035 * cs * H) * rnd(i, 1) + (t.shapeDx || 0) * cs, rot = ((((+c.rotJitter || 0) + 2.5 * H) * rnd(i, 4)) * Math.PI) / 180;
             const tanL = tan + 0.06 * H * rnd(i, 5);
             const lat = isLatin(t.ch);
-            if (connectOn && isLetter(t.ch) && !t.sub && !t.sup && (lat ? joinLat : joinCyr)) {
+            if (!t.shaped && connectOn && isLetter(t.ch) && !t.sub && !t.sup && (lat ? joinLat : joinCyr)) {
               const list = placed(g.strokes, x + dx, base + sh, k, rot, tanL);
               if (g.j && (g.j.en || g.j.ex)) { // ручные точки стыка → в координаты страницы
                 const tr = (p) => { const px = (p[0] + tanL * p[1]) * k, py = p[1] * k, cr = Math.cos(rot), sr = Math.sin(rot); return [x + dx + px * cr - py * sr, base + sh + px * sr + py * cr]; };
@@ -442,14 +487,18 @@
       }
       return { x0, x1: x - lastSp };
     };
-    const widthOf = (toks, sc) => Math.max(0, toks.reduce((a, t) => a + adv(t, sc), 0) - (toks.length ? spOf(toks[toks.length - 1].ch) : 0));
+    const widthOf = (toks, sc) => {
+      toks = prepare(toks);
+      return Math.max(0, toks.reduce((a, t) => a + adv(t, sc), 0) - (toks.length ? tailSpace(toks[toks.length - 1]) : 0));
+    };
 
     /** greedy wrap → array of token arrays; the first line may be narrower (indent) */
     const wrap = (toks, availFirst, availRest, sc) => {
+      toks = prepare(toks);
       const lines = []; let cur = [], w = 0;
       const lim = () => (lines.length ? availRest : availFirst);
       const trim = (a) => { while (a.length && a[a.length - 1].ch === ' ') a.pop(); return a; };
-      const tailSp = (a) => (a.length ? spOf(a[a.length - 1].ch) : ls); // интервал после последнего токена
+      const tailSp = (a) => (a.length ? tailSpace(a[a.length - 1]) : ls); // интервал после последнего токена
       for (const t of toks) {
         if (t.ch === ' ' && lines.length && cur.length === 0) continue; // no leading spaces on wrapped lines
         cur.push(t); w += adv(t, sc);
@@ -459,7 +508,7 @@
           if (c.hyphen !== false && t.ch !== ' ') {
             const ws = sp >= 0 ? sp + 1 : 0, word = cur.slice(ws);
             const lettersEnd = (() => { let e = word.length; while (e > 0 && !/\p{L}/u.test(word[e - 1].ch)) e--; return e; })();
-            const pts = N.hyphenPoints(word.slice(0, lettersEnd).map((q) => q.ch).join(''));
+            const pts = word.some((q) => q.shaped) ? [] : N.hyphenPoints(word.slice(0, lettersEnd).map((q) => q.ch).join('')); // не разрываем лигатуры и кластеры HarfBuzz
             let cut = -1;
             for (let j = pts.length - 1; j >= 0; j--) {
               const head = cur.slice(0, ws + pts[j]), hy = { ...head[head.length - 1], ch: '-' };

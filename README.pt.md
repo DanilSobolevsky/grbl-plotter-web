@@ -42,7 +42,7 @@ Se Web Serial não estiver disponível em `file://`, execute `npm run serve` e a
 
 ```sh
 npm run build   # Compila a versão web de arquivo único
-npm test        # 153 testes automatizados
+npm test        # 154 testes automatizados
 cd desktop
 npm ci
 npm run dist    # Cria o EXE portátil em desktop/release/
@@ -52,7 +52,7 @@ Durante o desenvolvimento, execute `desktop/start-windows.bat`: ele recompila as
 
 ## Publicação automática
 
-Ao enviar uma tag `v*`, `.github/workflows/build-windows.yml` executa os 153 testes, compila o EXE do Windows e o anexa à GitHub Release correspondente. Também é possível executar **Build Windows EXE** manualmente em Actions; nesse caso, o EXE fica salvo como artefato do workflow.
+Ao enviar uma tag `v*`, `.github/workflows/build-windows.yml` executa os 154 testes, compila o EXE do Windows e o anexa à GitHub Release correspondente. Também é possível executar **Build Windows EXE** manualmente em Actions; nesse caso, o EXE fica salvo como artefato do workflow.
 
 ## Segurança e limitações
 
