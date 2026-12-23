@@ -1,5 +1,11 @@
 # GRBL Plotter Web 0.1.0
 
+## Screenshots / Скриншоты
+
+| Main window / Главное окно | Note editor / Редактор конспекта | 3D plotter / 3D‑плоттер |
+|---|---|---|
+| ![Main window](https://raw.githubusercontent.com/DanilSobolevsky/grbl-plotter-web/main/assets/screenshots/main-window.png) | ![Note editor](https://raw.githubusercontent.com/DanilSobolevsky/grbl-plotter-web/main/assets/screenshots/note-editor.png) | ![3D plotter](https://raw.githubusercontent.com/DanilSobolevsky/grbl-plotter-web/main/assets/screenshots/plotter-3d.png) |
+
 ## English
 
 A browser and Windows application for GRBL pen plotters, lasers, and drag knives. Import vector graphics, images, PDF and DOCX notes, generate G-code, preview the job in 2D or 3D, and control the machine over USB.
