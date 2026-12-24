@@ -8,7 +8,9 @@
 
 **[Code signing policy](https://github.com/DanilSobolevsky/grbl-plotter-web/blob/main/CODE_SIGNING.md):** SignPath Foundation application pending; the current EXE is unsigned.
 
-**Browser package / Состав веб‑версии:** keep `dist/assets/` beside `dist/grbl-plotter-web.html` for offline multilingual fonts and HarfBuzz / для автономных многоязычных шрифтов и HarfBuzz сохраняйте `dist/assets/` рядом с `dist/grbl-plotter-web.html`. The Windows EXE includes all resources / Windows EXE уже содержит все ресурсы.
+**Browser package:** keep `dist/assets/` beside `dist/grbl-plotter-web.html` for offline multilingual fonts and HarfBuzz. The Windows EXE includes all resources.
+
+**Состав веб‑версии:** для автономных многоязычных шрифтов и HarfBuzz сохраняйте `dist/assets/` рядом с `dist/grbl-plotter-web.html`. Windows EXE уже содержит все ресурсы.
 
 ## English
 
