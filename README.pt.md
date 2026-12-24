@@ -5,7 +5,7 @@
 [![Baixar para Windows](https://img.shields.io/badge/Baixar-Windows_EXE-2563EB)](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest)
 [![Doar](https://img.shields.io/badge/Doar-YooMoney-8B5CF6)](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125)
 
-Uma alternativa web ao [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter): importe gráficos vetoriais e imagens, gere G‑code e envie por USB diretamente a um plotter de caneta, laser ou drag knife GRBL usando Web Serial. A versão web é um único arquivo HTML sem dependências de execução; o aplicativo Windows não precisa de instalação.
+Uma alternativa web ao [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter): importe gráficos vetoriais e imagens, gere G‑code e envie por USB diretamente a um plotter de caneta, laser ou drag knife GRBL usando Web Serial. A versão web consiste em um HTML principal e uma pasta local `assets/` com fontes Noto e HarfBuzz offline; não exige instalação nem internet. O aplicativo Windows não precisa de instalação e inclui todos os recursos.
 
 ## Capturas de tela
 
@@ -17,15 +17,15 @@ Uma alternativa web ao [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter):
 
 ### Windows
 
-Baixe **`GRBL-Plotter-0.1.0-portable.exe`** na [versão mais recente](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest) e execute sem instalar. O aplicativo inclui lista de portas COM e controle pelo telefone através de QR code na mesma rede Wi‑Fi.
+Baixe **`GRBL-Plotter-0.1.0-portable.exe`** na [versão mais recente](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest) e execute sem instalar. O aplicativo inclui lista de portas COM e controle pelo telefone através de QR code na mesma rede Wi‑Fi. O EXE atual não é assinado; consulte a [política de assinatura de código](CODE_SIGNING.md).
 
 ### Navegador
 
-1. Abra `dist/grbl-plotter-web.html` no **Chrome ou Edge**.
+1. Abra `dist/grbl-plotter-web.html` no **Chrome ou Edge** e mantenha `dist/assets/` ao lado do HTML para usar as fontes multilíngues offline.
 2. Sem uma máquina, ative o **simulador**: GRBL 1.1 virtual com buffer, planejador, probing, overrides e respostas `ok/error/ALARM`.
 3. Arraste arquivos SVG, DXF, HPGL, Gerber, Excellon, CSV, PNG, JPG, PDF, DOCX ou G‑code pronto.
 
-Se Web Serial não estiver disponível em `file://`, execute `npm run serve` e abra `http://localhost:8080`.
+Se Web Serial ou as fontes locais não estiverem disponíveis em `file://`, execute `npm run dev` e abra `http://localhost:7100`.
 
 ## Recursos principais
 
@@ -36,12 +36,12 @@ Se Web Serial não estiver disponível em `file://`, execute `npm run serve` e a
 - **Sua própria caligrafia:** imprima o modelo, escreva os caracteres e fotografe; o aplicativo extrai os traços e cria uma fonte. Até oito amostras por caractere, nós de entrada e saída personalizáveis e ligação da saída real de uma letra à entrada da seguinte.
 - **Controle da máquina:** streaming com contagem do buffer, pausa/retomada/parada, DRO, jog, teclado e gamepad, overrides, macros, homing, probing e compensação por mapa de altura.
 - **Visualização:** trajetos 2D, marcas de caneta levantada/abaixada, traço real, plotter 3D e caderno 3D com páginas viráveis.
-- **Interface:** tema claro e escuro, disponível em 11 idiomas.
+- **Interface:** tema claro e escuro, disponível em 11 idiomas. As notas incluem fontes Noto e modelagem de texto HarfBuzz offline; a interface e o texto em árabe oferecem suporte à escrita da direita para a esquerda.
 
 ## Compilar a partir do código-fonte
 
 ```sh
-npm run build   # Compila a versão web de arquivo único
+npm run build   # Compila o HTML e copia os recursos de idiomas offline
 npm test        # 154 testes automatizados
 cd desktop
 npm ci

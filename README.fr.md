@@ -5,7 +5,7 @@
 [![Télécharger pour Windows](https://img.shields.io/badge/Télécharger-Windows_EXE-2563EB)](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest)
 [![Faire un don](https://img.shields.io/badge/Don-YooMoney-8B5CF6)](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125)
 
-Une alternative web à [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter) : importez des graphiques vectoriels et des images, générez du G‑code et envoyez-le par USB à une table traçante, un laser ou une lame tangentielle GRBL grâce à Web Serial. La version web est un fichier HTML unique sans dépendance d’exécution ; l’application Windows ne demande aucune installation.
+Une alternative web à [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter) : importez des graphiques vectoriels et des images, générez du G‑code et envoyez-le par USB à une table traçante, un laser ou une lame tangentielle GRBL grâce à Web Serial. La version web comprend un HTML principal et un dossier local `assets/` avec les polices Noto et HarfBuzz hors ligne ; aucune installation ni connexion internet n’est nécessaire. L’application Windows ne demande aucune installation et intègre toutes les ressources.
 
 ## Captures d’écran
 
@@ -17,15 +17,15 @@ Une alternative web à [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter) 
 
 ### Windows
 
-Téléchargez **`GRBL-Plotter-0.1.0-portable.exe`** depuis la [dernière version](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest) et lancez-le sans installation. L’application propose la liste des ports COM et le contrôle depuis un téléphone par QR code sur le même réseau Wi‑Fi.
+Téléchargez **`GRBL-Plotter-0.1.0-portable.exe`** depuis la [dernière version](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest) et lancez-le sans installation. L’application propose la liste des ports COM et le contrôle depuis un téléphone par QR code sur le même réseau Wi‑Fi. L’EXE actuel n’est pas signé ; consultez la [politique de signature du code](CODE_SIGNING.md).
 
 ### Navigateur
 
-1. Ouvrez `dist/grbl-plotter-web.html` dans **Chrome ou Edge**.
+1. Ouvrez `dist/grbl-plotter-web.html` dans **Chrome ou Edge** et conservez `dist/assets/` à côté du HTML pour les polices multilingues hors ligne.
 2. Sans machine, activez le **simulateur** : GRBL 1.1 virtuel avec tampon, planificateur, palpage, overrides et réponses `ok/error/ALARM`.
 3. Déposez des fichiers SVG, DXF, HPGL, Gerber, Excellon, CSV, PNG, JPG, PDF, DOCX ou du G‑code prêt à l’emploi.
 
-Si Web Serial n’est pas disponible depuis `file://`, lancez `npm run serve`, puis ouvrez `http://localhost:8080`.
+Si Web Serial ou les polices locales ne sont pas disponibles depuis `file://`, lancez `npm run dev`, puis ouvrez `http://localhost:7100`.
 
 ## Fonctions principales
 
@@ -36,12 +36,12 @@ Si Web Serial n’est pas disponible depuis `file://`, lancez `npm run serve`, p
 - **Votre propre écriture :** imprimez un modèle, écrivez les caractères et photographiez-le ; l’application extrait les traits et crée une police. Jusqu’à huit échantillons par caractère, nœuds d’entrée et de sortie personnalisables, liaisons entre la sortie réelle d’une lettre et l’entrée de la suivante.
 - **Contrôle machine :** streaming avec comptage du tampon, pause/reprise/arrêt, DRO, jog, clavier et manette, overrides, macros, homing, palpage et compensation par carte de hauteur.
 - **Aperçu :** trajectoires 2D, repères stylo levé/baissé, trace réelle, table traçante 3D et carnet 3D avec pages tournantes.
-- **Interface :** thème clair et sombre, disponible en 11 langues.
+- **Interface :** thème clair et sombre, disponible en 11 langues. Les notes intègrent les polices Noto et le façonnage de texte HarfBuzz hors ligne ; l’interface et le texte arabes prennent en charge la lecture de droite à gauche.
 
 ## Compiler depuis les sources
 
 ```sh
-npm run build   # Compile la version web en un fichier
+npm run build   # Compile le HTML et copie les ressources linguistiques hors ligne
 npm test        # 154 tests automatisés
 cd desktop
 npm ci

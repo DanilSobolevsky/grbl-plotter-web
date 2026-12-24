@@ -5,7 +5,7 @@
 [![Unduh untuk Windows](https://img.shields.io/badge/Unduh-Windows_EXE-2563EB)](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest)
 [![Donasi](https://img.shields.io/badge/Donasi-YooMoney-8B5CF6)](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125)
 
-Alternatif berbasis web untuk [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter): impor grafik vektor dan gambar, buat G‑code, lalu kirim langsung melalui USB ke plotter pena, laser, atau drag knife GRBL menggunakan Web Serial. Versi web berupa satu file HTML tanpa dependensi runtime; aplikasi Windows berjalan tanpa instalasi.
+Alternatif berbasis web untuk [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter): impor grafik vektor dan gambar, buat G‑code, lalu kirim langsung melalui USB ke plotter pena, laser, atau drag knife GRBL menggunakan Web Serial. Versi web terdiri dari HTML utama dan folder `assets/` lokal berisi font Noto serta HarfBuzz offline; tidak memerlukan instalasi atau internet. Aplikasi Windows berjalan tanpa instalasi dan sudah mencakup semua sumber daya.
 
 ## Tangkapan layar
 
@@ -17,15 +17,15 @@ Alternatif berbasis web untuk [GRBL‑Plotter](https://github.com/svenhb/GRBL-Pl
 
 ### Windows
 
-Unduh **`GRBL-Plotter-0.1.0-portable.exe`** dari [rilis terbaru](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest) dan jalankan tanpa instalasi. Aplikasi menyediakan daftar port COM serta kontrol melalui ponsel dengan kode QR dalam jaringan Wi‑Fi yang sama.
+Unduh **`GRBL-Plotter-0.1.0-portable.exe`** dari [rilis terbaru](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest) dan jalankan tanpa instalasi. Aplikasi menyediakan daftar port COM serta kontrol melalui ponsel dengan kode QR dalam jaringan Wi‑Fi yang sama. EXE saat ini tidak ditandatangani; lihat [kebijakan penandatanganan kode](CODE_SIGNING.md).
 
 ### Browser
 
-1. Buka `dist/grbl-plotter-web.html` di **Chrome atau Edge**.
+1. Buka `dist/grbl-plotter-web.html` di **Chrome atau Edge** dan simpan `dist/assets/` di samping HTML untuk font multibahasa offline.
 2. Jika tidak ada mesin, aktifkan **simulator**: GRBL 1.1 virtual dengan buffer, planner, probing, override, dan respons `ok/error/ALARM`.
 3. Seret file SVG, DXF, HPGL, Gerber, Excellon, CSV, PNG, JPG, PDF, DOCX, atau G‑code siap pakai.
 
-Jika Web Serial tidak tersedia melalui `file://`, jalankan `npm run serve`, lalu buka `http://localhost:8080`.
+Jika Web Serial atau font lokal tidak tersedia melalui `file://`, jalankan `npm run dev`, lalu buka `http://localhost:7100`.
 
 ## Fitur utama
 
@@ -36,12 +36,12 @@ Jika Web Serial tidak tersedia melalui `file://`, jalankan `npm run serve`, lalu
 - **Tulisan tangan sendiri:** cetak templat, tulis karakter, lalu foto; aplikasi mengekstrak goresan dan membuat font. Hingga delapan sampel per karakter, node masuk dan keluar yang dapat dipilih, serta sambungan dari titik keluar aktual ke titik masuk huruf berikutnya.
 - **Kontrol mesin:** streaming dengan penghitungan buffer, jeda/lanjut/berhenti, DRO, jog, keyboard dan gamepad, override, makro, homing, probing, dan kompensasi peta ketinggian.
 - **Pratinjau:** jalur pena 2D, tanda pena naik/turun, jejak aktual, plotter 3D, dan buku 3D dengan halaman yang dapat dibalik.
-- **Antarmuka:** tema terang dan gelap, tersedia dalam 11 bahasa.
+- **Antarmuka:** tema terang dan gelap, tersedia dalam 11 bahasa. Catatan menyediakan font Noto dan pembentukan teks HarfBuzz offline; antarmuka serta teks Arab mendukung arah kanan-ke-kiri.
 
 ## Build dari kode sumber
 
 ```sh
-npm run build   # Build versi web satu file
+npm run build   # Build HTML dan salin sumber daya bahasa offline
 npm test        # 154 pengujian otomatis
 cd desktop
 npm ci

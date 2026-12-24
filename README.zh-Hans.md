@@ -5,7 +5,7 @@
 [![下载 Windows 版](https://img.shields.io/badge/下载-Windows_EXE-2563EB)](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest)
 [![捐赠](https://img.shields.io/badge/捐赠-YooMoney-8B5CF6)](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125)
 
-[GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter) 的网页替代方案：导入矢量图和图像，生成 G‑代码，并通过 Web Serial 直接经 USB 发送到 GRBL 笔式绘图仪、激光机或拖刀。网页版是无需运行时依赖的单个 HTML 文件；Windows 版无需安装。
+[GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter) 的网页替代方案：导入矢量图和图像，生成 G‑代码，并通过 Web Serial 直接经 USB 发送到 GRBL 笔式绘图仪、激光机或拖刀。网页版由主要 HTML 文件和本地 `assets/` 文件夹组成，内含离线 Noto 字体与 HarfBuzz，无需安装或网络连接。Windows 版无需安装，并已内置所有资源。
 
 ## 截图
 
@@ -17,15 +17,15 @@
 
 ### Windows
 
-从[最新版本](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest)下载 **`GRBL-Plotter-0.1.0-portable.exe`** 并运行，无需安装。应用内置 COM 端口列表，并可通过二维码在同一 Wi‑Fi 网络中的手机上进行控制。
+从[最新版本](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest)下载 **`GRBL-Plotter-0.1.0-portable.exe`** 并运行，无需安装。应用内置 COM 端口列表，并可通过二维码在同一 Wi‑Fi 网络中的手机上进行控制。当前 EXE 尚未签名；详见[代码签名政策](CODE_SIGNING.md)。
 
 ### 浏览器
 
-1. 在 **Chrome 或 Edge** 中打开 `dist/grbl-plotter-web.html`。
+1. 在 **Chrome 或 Edge** 中打开 `dist/grbl-plotter-web.html`，并将 `dist/assets/` 保留在 HTML 旁边，以使用离线多语言字体。
 2. 没有机器时可启用 **模拟器**：虚拟 GRBL 1.1 支持缓冲区、运动规划、探测、倍率以及 `ok/error/ALARM` 响应。
 3. 拖入 SVG、DXF、HPGL、Gerber、Excellon、CSV、PNG、JPG、PDF、DOCX 或现成的 G‑代码。
 
-如果通过 `file://` 打开时 Web Serial 不可用，请运行 `npm run serve`，然后访问 `http://localhost:8080`。
+如果通过 `file://` 打开时 Web Serial 或本地字体不可用，请运行 `npm run dev`，然后访问 `http://localhost:7100`。
 
 ## 主要功能
 
@@ -36,12 +36,12 @@
 - **自己的笔迹：** 打印模板、书写字母并拍照；程序会提取笔划并创建字体。每个字符最多保存八个样本，可指定入口和出口节点，字母之间按实际出口到入口连接。
 - **机器控制：** 带缓冲区计数的发送器、暂停/继续/停止、DRO、点动、键盘和手柄、倍率、宏、回零、探测和高度图补偿。
 - **预览：** 二维笔路径、抬起/落下标记、实际笔迹、三维绘图仪和可翻页的三维笔记本。
-- **界面：** 浅色和深色主题，支持英语、俄语、繁体中文、简体中文、印地语、西班牙语、阿拉伯语、法语、孟加拉语、葡萄牙语和印度尼西亚语。
+- **界面：** 浅色和深色主题，支持英语、俄语、繁体中文、简体中文、印地语、西班牙语、阿拉伯语、法语、孟加拉语、葡萄牙语和印度尼西亚语。笔记内置 Noto 字体和 HarfBuzz 离线文本整形，阿拉伯语界面与文字支持从右到左排版。
 
 ## 从源码构建
 
 ```sh
-npm run build   # 构建单文件网页版
+npm run build   # 构建 HTML 并复制离线语言资源
 npm test        # 154 项自动测试
 cd desktop
 npm ci

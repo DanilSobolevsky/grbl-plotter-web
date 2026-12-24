@@ -5,7 +5,7 @@
 [![Download for Windows](https://img.shields.io/badge/Download-Windows_EXE-2563EB)](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest)
 [![Donate](https://img.shields.io/badge/Donate-YooMoney-8B5CF6)](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125)
 
-A web-based alternative to [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter): import vector graphics and images, generate G-code, and send it to a GRBL pen plotter, laser, or drag knife over USB directly from a browser using Web Serial. The web build is a single HTML file with no runtime dependencies.
+A web-based alternative to [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter): import vector graphics and images, generate G-code, and send it to a GRBL pen plotter, laser, or drag knife over USB directly from a browser using Web Serial. The web build has one main HTML file plus a local `assets/` folder with Noto language fonts and HarfBuzz; no installation or internet connection is required. The Windows app bundles all resources.
 
 ## Screenshots
 
@@ -17,9 +17,9 @@ A web-based alternative to [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plott
 
 Turn a notebook into pages written in **your own handwriting**. Open **Notes → My handwriting from a sheet**, or use **My handwriting** in the note editor:
 
-1. **Print the template.** Three A4 sheets contain lowercase Russian letters, digits, punctuation, uppercase Russian and Latin letters, and lowercase Latin letters. Each character has its own cell, with black registration circles at the corners. No printer? Choose **Draw with plotter** and add the template to the job. The first sheet is enough; missing characters fall back to the built-in font.
+1. **Print the template.** By default, three A4 sheets cover Russian and English letters, digits, and punctuation. You can select any of the 11 interface languages and add custom characters; longer selections automatically continue onto additional pages. Each character has its own cell, with black registration circles at the corners. No printer? Choose **Draw with plotter** and add the template to the job. You can start with one sheet; missing characters use an available fallback font.
 2. **Fill it in.** Write each character normally in its cell, using the dotted baseline.
-3. **Take a photo.** Photograph or scan the whole sheet from above and drag it into the window. On a phone, use the mobile page and the photo will be sent to the computer. The app detects the four circles, straightens the sheet, and extracts the cells. If a circle is missed, drag its orange marker into place. The sheet number is read from the black square at the top.
+3. **Take a photo.** Photograph or scan the whole sheet from above and drag it into the window. On a phone, use the mobile page and the photo will be sent to the computer. The app detects the four circles, straightens the sheet, and extracts the cells. If a circle is missed, drag its orange marker into place. The sheet number is read from the black square markers at the top, including binary numbering on additional pages.
 4. **Check the result.** Each cell shows the recognized character and a green entry point over the photo. Click a cell to open the handwriting editor: move strokes, remove template fragments, and choose any stroke node as the entry or exit point. A live preview shows the letter between its neighbours. Save the font and select it from **My fonts**. Letters are connected from their actual exit to the next letter's actual entry when there is no space between them.
 
 Use **Edit** next to a saved font to adjust all its characters. To add more samples, photograph the same template again and choose **Add to “My handwriting”**. Up to eight samples per character are stored and alternated while writing. Fonts remain on the device and can be exported or imported for another computer.
@@ -50,9 +50,9 @@ The **Cost** button estimates the price of a notebook sheet from its actual geom
 
 ## Appearance and languages
 
-The light paper-and-ink theme is the default; a dark theme is also available. The interface uses the bundled SIL OFL Golos Text font and works offline. Icons are single-line vector drawings. The phone page follows the phone's light or dark theme.
+The light paper-and-ink theme is the default; a dark theme is also available. The interface uses the bundled SIL OFL Golos Text font and works offline. For plotted notes, built-in Noto fonts cover all 11 languages; HarfBuzz provides complex-script shaping and Arabic right-to-left text. These local resources are loaded on demand from `dist/assets/`. Icons are single-line vector drawings. The phone page follows the phone's light or dark theme.
 
-The interface language can be changed next to Help and Theme. Available languages: English, Russian, Traditional Chinese, Simplified Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, and Indonesian. The selected language is remembered, and a language prompt appears on first launch.
+The interface language can be changed next to Help and Theme. Available languages: English, Russian, Traditional Chinese, Simplified Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, and Indonesian. Arabic also switches the interface to a right-to-left layout. The selected language is remembered, and a language prompt appears on first launch.
 
 ## Download and quick start
 
@@ -62,11 +62,11 @@ Download **`GRBL-Plotter-0.1.0-portable.exe`** from the [latest release](https:/
 
 ### Browser
 
-1. Open `dist/grbl-plotter-web.html` in **Chrome or Edge**. Web Serial requires a Chromium-based browser.
+1. Open `dist/grbl-plotter-web.html` in **Chrome or Edge** and keep `dist/assets/` beside it for offline multilingual fonts. Web Serial requires a Chromium-based browser.
 2. Without a machine, enable **Simulator**: a virtual GRBL 1.1 controller with a 128-byte buffer, planner, `ok/error/ALARM`, probing, and overrides.
 3. Drag in SVG, DXF, HPGL, Gerber, Excellon, CSV, PNG, JPG, or ready-made G-code.
 
-If Web Serial is unavailable from `file://`, run `npm run serve` and open `http://localhost:8080`.
+If Web Serial or local font loading is unavailable from `file://`, run `npm run dev` and open `http://localhost:7100`. This command rebuilds the app and starts the local server.
 
 ## Features
 
@@ -74,7 +74,7 @@ If Web Serial is unavailable from `file://`, run `npm run serve` and open `http:
 |---|---|
 | Import | SVG paths, shapes, transforms, `use`, CSS, units and viewBox; DXF LINE, LWPOLYLINE/POLYLINE with arcs, CIRCLE, ARC, ELLIPSE, SPLINE, INSERT, colours and layers; HPGL, Excellon, basic Gerber, CSV, G-code, images, vector PDF, and DOCX notes |
 | Images | Tonal hatching, wavy lines, halftones, contour tracing with marching squares, and laser raster engraving with tone-dependent power |
-| Generators | Single-line text with Cyrillic and Latin support, shapes, QR v1–10 L/M/Q/H, Code 128, Code 39, calibration tests, coloured plots, and plots traced from photos |
+| Generators | Single-line handwriting with Cyrillic and Latin support, Noto outline fonts for all 11 interface languages, shapes, QR v1–10 L/M/Q/H, Code 128, Code 39, calibration tests, coloured plots, and plots traced from photos |
 | Micro-Cap | Reads `.cir` and `.bak_CIR` schematics and analysis jobs; simulates transient circuits with resistors, capacitors, batteries, pulse sources, diodes, NPN transistors, and delayed TTL inverters; draws coloured `[WaveForm]` plots |
 | Processing | Scale, rotate, mirror, offset, simplify, even-odd and cross hatching, tiling, polar transforms, path joining, and travel optimization |
 | G-code | Z-axis, servo, laser or custom pen commands; passes and depth, line-width-to-depth mapping, colour-change pauses, drag-knife loops, circles to drill points, M98/M99 subroutines, headers and footers |
@@ -87,7 +87,8 @@ If Web Serial is unavailable from `file://`, run `npm run serve` and open `http:
 ## Development
 
 ```sh
-npm run build   # Build dist/grbl-plotter-web.html from src/*.js
+npm run build   # Build the HTML and copy offline language assets into dist/
+npm run dev     # Build and serve at http://localhost:7100
 npm test        # 154 tests: geometry, import, G-code, notes, fonts, streamer and simulator
 ```
 
@@ -156,7 +157,7 @@ The full-screen editor shows source text on the left and a live handwritten page
 
 **Naturalness** varies letter size, rotation, position, and line baseline using a repeatable seed. Built-in single-line fonts include school cursive, fast handwriting, slanted handwriting, calligraphy, and hand-printed letters with Cyrillic and Latin coverage.
 
-Connected fonts join letters within a word from the actual exit point to the next actual entry point. A space breaks the connection. Custom entry and exit nodes are supported. Calligraphy lowercase letters use one continuous stroke; uppercase letters and digits use Great Vibes. The fonts are derived from SIL OFL fonts including Marck Script, Caveat, Bad Script, Great Vibes, and Neucha. See `LICENSE-fonts.txt`.
+Connected fonts join letters within a word from the actual exit point to the next actual entry point. A space breaks the connection. Cyrillic and Latin connections can be enabled independently, and custom entry and exit nodes are supported. Calligraphy lowercase letters use one continuous stroke; uppercase letters and digits use Great Vibes. The fonts are derived from SIL OFL fonts including Marck Script, Caveat, Bad Script, Great Vibes, and Neucha. See `LICENSE-fonts.txt`.
 
 Load TTF, OTF (including CFF and variable fonts), WOFF, SVG fonts, or Hershey `.jhf` fonts with **Load font** or drag-and-drop. Fonts are persisted in IndexedDB. WOFF2 is not supported; convert it to TTF first. Outline fonts can be rendered as a centre line, an outline, or an outline with hatching.
 
