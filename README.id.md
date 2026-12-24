@@ -5,7 +5,9 @@
 [![Unduh untuk Windows](https://img.shields.io/badge/Unduh-Windows_EXE-2563EB)](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest)
 [![Donasi](https://img.shields.io/badge/Donasi-YooMoney-8B5CF6)](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125)
 
-Alternatif berbasis web untuk [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter): impor grafik vektor dan gambar, buat G‑code, lalu kirim langsung melalui USB ke plotter pena, laser, atau drag knife GRBL menggunakan Web Serial. Versi web terdiri dari HTML utama dan folder `assets/` lokal berisi font Noto serta HarfBuzz offline; tidak memerlukan instalasi atau internet. Aplikasi Windows berjalan tanpa instalasi dan sudah mencakup semua sumber daya.
+GRBL‑Plotter Web adalah alternatif berbasis web untuk [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter). Aplikasi ini mengimpor grafik vektor dan gambar, membuat G‑code, lalu mengirimkannya langsung melalui USB ke plotter pena, laser, atau drag knife GRBL menggunakan Web Serial.
+
+Versi web mencakup `dist/grbl-plotter-web.html` dan folder `dist/assets/` yang berisi font Noto serta HarfBuzz. Tidak diperlukan instalasi atau internet, tetapi file HTML dan folder `assets/` harus disimpan bersama. Aplikasi Windows sudah mencakup semua sumber daya.
 
 ## Tangkapan layar
 
@@ -29,14 +31,16 @@ Jika Web Serial atau font lokal tidak tersedia melalui `file://`, jalankan `npm 
 
 ## Fitur utama
 
-- **Impor dan pemrosesan:** path dan bentuk SVG, arc dan spline DXF, HPGL, Excellon, Gerber dasar, gambar, dan PDF vektor; skala, rotasi, cermin, offset, hatching, tiling, dan optimasi jalur.
-- **Gambar menjadi goresan pena:** hatching tonal, garis bergelombang, halftone, penelusuran kontur, dan ukiran raster laser.
-- **Generator:** teks satu garis, bentuk, QR, Code 128, Code 39, pengujian kalibrasi, grafik berwarna, dan kurva yang ditelusuri dari foto.
-- **Catatan tulisan tangan:** buku berpetak atau bergaris, margin, rumus, tabel, daftar, gambar, pena aneka warna, jeda per halaman, dan pengukuran kertas asli.
-- **Tulisan tangan sendiri:** cetak templat, tulis karakter, lalu foto; aplikasi mengekstrak goresan dan membuat font. Hingga delapan sampel per karakter, node masuk dan keluar yang dapat dipilih, serta sambungan dari titik keluar aktual ke titik masuk huruf berikutnya.
-- **Kontrol mesin:** streaming dengan penghitungan buffer, jeda/lanjut/berhenti, DRO, jog, keyboard dan gamepad, override, makro, homing, probing, dan kompensasi peta ketinggian.
-- **Pratinjau:** jalur pena 2D, tanda pena naik/turun, jejak aktual, plotter 3D, dan buku 3D dengan halaman yang dapat dibalik.
-- **Antarmuka:** tema terang dan gelap, tersedia dalam 11 bahasa. Catatan menyediakan font Noto dan pembentukan teks HarfBuzz offline; antarmuka serta teks Arab mendukung arah kanan-ke-kiri.
+| Area | Fitur |
+|---|---|
+| Impor dan pemrosesan | Path dan bentuk SVG, arc dan spline DXF, HPGL, Excellon, Gerber dasar, gambar, dan PDF vektor; skala, rotasi, cermin, offset, hatching, tiling, dan optimasi jalur |
+| Gambar menjadi goresan pena | Hatching tonal, garis bergelombang, halftone, penelusuran kontur, dan ukiran raster laser |
+| Generator | Teks satu garis, bentuk, QR, Code 128, Code 39, pengujian kalibrasi, grafik berwarna, dan kurva yang ditelusuri dari foto |
+| Catatan tulisan tangan | Buku berpetak atau bergaris, margin, rumus, tabel, daftar, gambar, pena aneka warna, jeda per halaman, dan pengukuran kertas asli |
+| Tulisan tangan sendiri | Cetak templat, tulis karakter, lalu foto; aplikasi mengekstrak goresan dan membuat font. Hingga delapan sampel per karakter, node masuk dan keluar yang dapat dipilih, serta sambungan dari titik keluar aktual ke titik masuk huruf berikutnya |
+| Kontrol mesin | Streaming dengan penghitungan buffer, jeda/lanjut/berhenti, DRO, jog, keyboard dan gamepad, override, makro, homing, probing, dan kompensasi peta ketinggian |
+| Pratinjau | Jalur pena 2D, tanda pena naik/turun, jejak aktual, plotter 3D, dan buku 3D dengan halaman yang dapat dibalik |
+| Antarmuka | Tema terang dan gelap, tersedia dalam 11 bahasa. Catatan menyediakan font Noto dan pembentukan teks HarfBuzz offline; antarmuka serta teks Arab mendukung arah kanan-ke-kiri |
 
 ## Build dari kode sumber
 
@@ -63,6 +67,6 @@ Saat tag `v*` dikirim, `.github/workflows/build-windows.yml` menjalankan 154 pen
 
 ## Dukung proyek
 
-Jika GRBL‑Plotter Web menghemat waktu Anda, dukung pengembangannya melalui [YooMoney](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125).
+Jika GRBL‑Plotter Web berguna bagi Anda, dukung pengembangannya melalui [YooMoney](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125).
 
 Lisensi: GPL‑3.0‑or‑later. Font yang disertakan tetap memakai lisensi SIL OFL; lihat `LICENSE-fonts.txt` dan `assets/GolosText-OFL.txt`.

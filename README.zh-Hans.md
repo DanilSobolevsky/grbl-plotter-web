@@ -5,7 +5,9 @@
 [![下载 Windows 版](https://img.shields.io/badge/下载-Windows_EXE-2563EB)](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest)
 [![捐赠](https://img.shields.io/badge/捐赠-YooMoney-8B5CF6)](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125)
 
-[GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter) 的网页替代方案：导入矢量图和图像，生成 G‑代码，并通过 Web Serial 直接经 USB 发送到 GRBL 笔式绘图仪、激光机或拖刀。网页版由主要 HTML 文件和本地 `assets/` 文件夹组成，内含离线 Noto 字体与 HarfBuzz，无需安装或网络连接。Windows 版无需安装，并已内置所有资源。
+GRBL‑Plotter Web 是 [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter) 的网页替代方案。它可以导入矢量图和图像，生成 G‑代码，并通过 Web Serial 直接经 USB 发送到 GRBL 笔式绘图仪、激光机或拖刀。
+
+网页版包含 `dist/grbl-plotter-web.html`，以及带有 Noto 字体和 HarfBuzz 的 `dist/assets/` 文件夹。无需安装或网络连接，但 HTML 文件和 `assets/` 文件夹必须放在一起。Windows 版已内置所有资源。
 
 ## 截图
 
@@ -29,14 +31,16 @@
 
 ## 主要功能
 
-- **导入与处理：** SVG 路径和形状、DXF 圆弧与样条、HPGL、Excellon、基础 Gerber、图像和矢量 PDF；缩放、旋转、镜像、偏移、填充、拼贴和路径优化。
-- **图像转笔迹：** 色调排线、波浪线、半色调、轮廓跟踪和激光栅格雕刻。
-- **生成器：** 单行文字、形状、QR、Code 128、Code 39、校准测试、彩色函数图以及从照片描摹的曲线。
-- **手写笔记：** 网格或横线笔记本、页边距、公式、表格、列表、图纸、多色笔、分页暂停和自定义纸张测量。
-- **自己的笔迹：** 打印模板、书写字母并拍照；程序会提取笔划并创建字体。每个字符最多保存八个样本，可指定入口和出口节点，字母之间按实际出口到入口连接。
-- **机器控制：** 带缓冲区计数的发送器、暂停/继续/停止、DRO、点动、键盘和手柄、倍率、宏、回零、探测和高度图补偿。
-- **预览：** 二维笔路径、抬起/落下标记、实际笔迹、三维绘图仪和可翻页的三维笔记本。
-- **界面：** 浅色和深色主题，支持英语、俄语、繁体中文、简体中文、印地语、西班牙语、阿拉伯语、法语、孟加拉语、葡萄牙语和印度尼西亚语。笔记内置 Noto 字体和 HarfBuzz 离线文本整形，阿拉伯语界面与文字支持从右到左排版。
+| 类别 | 功能 |
+|---|---|
+| 导入与处理 | SVG 路径和形状、DXF 圆弧与样条、HPGL、Excellon、基础 Gerber、图像和矢量 PDF；缩放、旋转、镜像、偏移、填充、拼贴和路径优化 |
+| 图像转笔迹 | 色调排线、波浪线、半色调、轮廓跟踪和激光栅格雕刻 |
+| 生成器 | 单行文字、形状、QR、Code 128、Code 39、校准测试、彩色函数图以及从照片描摹的曲线 |
+| 手写笔记 | 网格或横线笔记本、页边距、公式、表格、列表、图纸、多色笔、分页暂停和自定义纸张测量 |
+| 自己的笔迹 | 打印模板、书写字母并拍照；程序会提取笔划并创建字体。每个字符最多保存八个样本，可指定入口和出口节点，字母之间按实际出口到入口连接 |
+| 机器控制 | 带缓冲区计数的发送器、暂停/继续/停止、DRO、点动、键盘和手柄、倍率、宏、回零、探测和高度图补偿 |
+| 预览 | 二维笔路径、抬起/落下标记、实际笔迹、三维绘图仪和可翻页的三维笔记本 |
+| 界面 | 浅色和深色主题，支持英语、俄语、繁体中文、简体中文、印地语、西班牙语、阿拉伯语、法语、孟加拉语、葡萄牙语和印度尼西亚语。笔记内置 Noto 字体和 HarfBuzz 离线文本整形，阿拉伯语界面与文字支持从右到左排版 |
 
 ## 从源码构建
 
@@ -63,6 +67,6 @@ npm run dist    # 在 desktop/release/ 中生成 portable EXE
 
 ## 支持项目
 
-如果 GRBL‑Plotter Web 节省了您的时间，可以通过 [YooMoney](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125) 支持开发。
+如果 GRBL‑Plotter Web 对您有帮助，可以通过 [YooMoney](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125) 支持开发。
 
 许可证：GPL‑3.0‑or‑later。内置字体保留 SIL OFL 许可证，详见 `LICENSE-fonts.txt` 和 `assets/GolosText-OFL.txt`。

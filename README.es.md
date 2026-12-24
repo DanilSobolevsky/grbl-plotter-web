@@ -5,7 +5,9 @@
 [![Descargar para Windows](https://img.shields.io/badge/Descargar-Windows_EXE-2563EB)](https://github.com/DanilSobolevsky/grbl-plotter-web/releases/latest)
 [![Donar](https://img.shields.io/badge/Donar-YooMoney-8B5CF6)](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125)
 
-Una alternativa web a [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter): importa gráficos vectoriales e imágenes, genera código G y lo envía por USB a un plotter de bolígrafo, láser o cuchilla de arrastre GRBL mediante Web Serial. La versión web consta de un HTML principal y una carpeta local `assets/` con fuentes Noto y HarfBuzz sin conexión; no requiere instalación ni internet. La aplicación Windows no necesita instalación e incluye todos los recursos.
+GRBL‑Plotter Web es una alternativa web a [GRBL‑Plotter](https://github.com/svenhb/GRBL-Plotter). Importa gráficos vectoriales e imágenes, genera código G y lo envía por USB a un plotter de bolígrafo, láser o cuchilla de arrastre GRBL mediante Web Serial.
+
+La versión web incluye `dist/grbl-plotter-web.html` y la carpeta `dist/assets/`, con fuentes Noto y HarfBuzz. No requiere instalación ni internet, pero el HTML y la carpeta `assets/` deben permanecer juntos. La aplicación Windows incluye todos los recursos.
 
 ## Capturas de pantalla
 
@@ -29,14 +31,16 @@ Si Web Serial o las fuentes locales no están disponibles desde `file://`, ejecu
 
 ## Funciones principales
 
-- **Importación y procesado:** rutas y formas SVG, arcos y splines DXF, HPGL, Excellon, Gerber básico, imágenes y PDF vectorial; escala, rotación, espejo, offset, achurado, mosaico y optimización de recorridos.
-- **Imagen a trazos:** achurado tonal, líneas onduladas, semitonos, seguimiento de contornos y grabado láser de trama.
-- **Generadores:** texto de una línea, formas, QR, Code 128, Code 39, pruebas de calibración, gráficas en color y curvas calcadas desde fotos.
-- **Notas manuscritas:** cuaderno cuadriculado o rayado, márgenes, fórmulas, tablas, listas, dibujos, bolígrafos de varios colores, pausas por página y medición de hojas reales.
-- **Tu propia letra:** imprime una plantilla, escribe los caracteres y haz una foto; la aplicación extrae los trazos y crea una fuente. Guarda hasta ocho muestras por carácter, permite elegir nodos de entrada y salida y une cada letra desde la salida real hasta la entrada siguiente.
-- **Control de la máquina:** transmisión con recuento del búfer, pausa/reanudación/parada, DRO, jog, teclado y mando, overrides, macros, homing, palpado y compensación mediante mapa de alturas.
-- **Vista previa:** trayectorias 2D, marcas de subida/bajada del bolígrafo, trazo real, plotter 3D y cuaderno 3D con páginas que se pueden pasar.
-- **Interfaz:** tema claro y oscuro, disponible en 11 idiomas. Las notas incluyen fuentes Noto y conformación de texto HarfBuzz sin conexión; la interfaz y el texto en árabe admiten escritura de derecha a izquierda.
+| Área | Funciones |
+|---|---|
+| Importación y procesado | Rutas y formas SVG, arcos y splines DXF, HPGL, Excellon, Gerber básico, imágenes y PDF vectorial; escala, rotación, espejo, offset, achurado, mosaico y optimización de recorridos |
+| Imagen a trazos | Achurado tonal, líneas onduladas, semitonos, seguimiento de contornos y grabado láser de trama |
+| Generadores | Texto de una línea, formas, QR, Code 128, Code 39, pruebas de calibración, gráficas en color y curvas calcadas desde fotos |
+| Notas manuscritas | Cuaderno cuadriculado o rayado, márgenes, fórmulas, tablas, listas, dibujos, bolígrafos de varios colores, pausas por página y medición de hojas reales |
+| Tu propia letra | Imprime una plantilla, escribe los caracteres y haz una foto; la aplicación extrae los trazos y crea una fuente. Guarda hasta ocho muestras por carácter, permite elegir nodos de entrada y salida y une cada letra desde la salida real hasta la entrada siguiente |
+| Control de la máquina | Transmisión con recuento del búfer, pausa/reanudación/parada, DRO, jog, teclado y mando, overrides, macros, homing, palpado y compensación mediante mapa de alturas |
+| Vista previa | Trayectorias 2D, marcas de subida/bajada del bolígrafo, trazo real, plotter 3D y cuaderno 3D con páginas que se pueden pasar |
+| Interfaz | Tema claro y oscuro, disponible en 11 idiomas. Las notas incluyen fuentes Noto y conformación de texto HarfBuzz sin conexión; la interfaz y el texto en árabe admiten escritura de derecha a izquierda |
 
 ## Compilar desde el código fuente
 
@@ -63,6 +67,6 @@ Durante el desarrollo, ejecuta `desktop/start-windows.bat`: vuelve a compilar el
 
 ## Apoya el proyecto
 
-Si GRBL‑Plotter Web te ahorra tiempo, puedes apoyar su desarrollo mediante [YooMoney](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125).
+Si GRBL‑Plotter Web te resulta útil, puedes apoyar su desarrollo mediante [YooMoney](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125).
 
 Licencia: GPL‑3.0‑or‑later. Las fuentes incluidas conservan sus licencias SIL OFL; consulta `LICENSE-fonts.txt` y `assets/GolosText-OFL.txt`.
