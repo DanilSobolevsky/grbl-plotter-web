@@ -8,6 +8,8 @@
 
 **[Code signing policy](https://github.com/DanilSobolevsky/grbl-plotter-web/blob/main/CODE_SIGNING.md):** SignPath Foundation application pending; the current EXE is unsigned.
 
+**Browser package / Состав веб‑версии:** keep `dist/assets/` beside `dist/grbl-plotter-web.html` for offline multilingual fonts and HarfBuzz / для автономных многоязычных шрифтов и HarfBuzz сохраняйте `dist/assets/` рядом с `dist/grbl-plotter-web.html`. The Windows EXE includes all resources / Windows EXE уже содержит все ресурсы.
+
 ## English
 
 A browser and Windows application for GRBL pen plotters, lasers, and drag knives. Import vector graphics, images, PDF and DOCX notes, generate G-code, preview the job in 2D or 3D, and control the machine over USB.
@@ -18,13 +20,14 @@ Highlights:
 
 - Eleven interface languages with a first-launch language selector.
 - Offline Noto fonts for Latin, Cyrillic, Chinese, Devanagari, Bengali, and Arabic; HarfBuzz shaping and right-to-left Arabic text.
-- Handwritten notebook pages, custom handwriting from a photographed template, entry/exit nodes, and connections between letters without spaces.
+- Handwritten notebook pages and custom handwriting templates for all 11 interface languages, additional characters, and up to eight samples per character.
+- Selectable stroke nodes as entry and exit points, independent Cyrillic and Latin connection settings, and exit-to-entry connections between letters without spaces.
 - SVG diagrams with plotter-drawn labels, arrows, tables, rotation, and text-sized lettering.
 - Page-by-page pauses, motor release for manual repositioning, phone control, pen-height calibration, pricing tools, and a GRBL simulator.
 
 **SHA-256:** `161ac18ebd6d6a71f31156b7d8cb832f61273e0a1f2ffbda5cf15a1896022d33`
 
-The EXE is currently unsigned. Windows SmartScreen may show a warning; verify the SHA-256 above and download only from this repository. Code-signing options are being evaluated.
+The EXE is currently unsigned. Windows SmartScreen may show a warning; verify the SHA-256 above and download only from this repository. The SignPath Foundation application is pending.
 
 [Support the project](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125)
 
@@ -38,13 +41,14 @@ The EXE is currently unsigned. Windows SmartScreen may show a warning; verify th
 
 - 11 языков интерфейса и выбор языка при первом запуске.
 - Автономные шрифты Noto для латиницы, кириллицы, китайского, деванагари, бенгальского и арабского; HarfBuzz shaping и арабский текст справа налево.
-- Рукописные страницы тетради, собственный почерк по фотографии шаблона, выбор узлов входа/выхода и соединение букв без пробелов.
+- Рукописные страницы тетради и шаблоны собственного почерка для всех 11 языков интерфейса, дополнительные символы и до восьми образцов каждого знака.
+- Выбор узлов штриха как точек входа и выхода, независимые настройки соединения кириллицы и латиницы, связки «выход → вход» между буквами без пробелов.
 - SVG‑схемы с надписями для пера, стрелками, таблицами, поворотом и размером букв как у основного текста.
 - Паузы между страницами, отключение моторов для ручного позиционирования, управление с телефона, калибровка высоты пера, расчёт стоимости и симулятор GRBL.
 
 **SHA-256:** `161ac18ebd6d6a71f31156b7d8cb832f61273e0a1f2ffbda5cf15a1896022d33`
 
-Сейчас EXE не имеет цифровой подписи, поэтому Windows SmartScreen может показать предупреждение. Скачивайте файл только из этого репозитория и сверяйте SHA‑256. Варианты доверенной подписи кода рассматриваются.
+Сейчас EXE не имеет цифровой подписи, поэтому Windows SmartScreen может показать предупреждение. Скачивайте файл только из этого репозитория и сверяйте SHA‑256. Заявка в SignPath Foundation находится на рассмотрении.
 
 [Поддержать проект](https://yoomoney.ru/fundraise/1LP3MBU75G7.261125)
 
